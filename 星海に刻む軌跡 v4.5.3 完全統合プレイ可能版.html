@@ -1,0 +1,3868 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星海に刻む軌跡 v4.5.3</title>
+  <style>
+    :root {
+      --bg-deep: #060913;
+      --bg-panel: rgba(15, 23, 42, 0.88);
+      --bg-card: rgba(30, 41, 59, 0.72);
+      --bg-card-hover: rgba(51, 65, 85, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --border-accent: rgba(56, 189, 248, 0.45);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-sky: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --accent-purple: #c084fc;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-glow: 0 10px 30px -5px rgba(2, 6, 23, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(251, 191, 36, 0.08) 0%, transparent 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #error-banner {
+      background: rgba(159, 18, 57, 0.92);
+      border: 1px solid #fb7185;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent-sky);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-glow);
+      font-size: 0.88rem;
+      animation: fadeSlideUp 0.25s ease-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .title-screen {
+      max-width: 860px;
+      margin: 24px auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(12px);
+    }
+
+    .title-hero {
+      text-align: center;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-sky);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .title-main {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(135deg, #f8fafc 10%, #7dd3fc 55%, #fcd34d 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .title-lead {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .input-control, .select-control {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-control:focus, .select-control:focus {
+      border-color: var(--accent-sky);
+    }
+
+    .planet-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 155px;
+      overflow-y: auto;
+      padding: 8px;
+      background: rgba(2, 6, 23, 0.45);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .planet-chip {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .planet-chip:hover {
+      border-color: var(--accent-sky);
+      color: #fff;
+    }
+
+    .planet-chip.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-sky);
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .planet-preview-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      border-color: rgba(125, 211, 252, 0.4);
+      font-size: 1.05rem;
+      padding: 14px 20px;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.3);
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-sky);
+      background: rgba(51, 65, 85, 0.9);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .game-header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .profile-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+    }
+
+    .pill-age {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .pill-faction {
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #c7d2fe;
+    }
+
+    .pill-bg-btn {
+      cursor: pointer;
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      transition: background 0.15s;
+    }
+
+    .pill-bg-btn:hover {
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 6px;
+    }
+
+    .core-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .stat-box-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .credit-box {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .path-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .path-row {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+
+    .path-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    .path-badge {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .path-badge.tier-100 {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(2, 6, 23, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      border-color: var(--accent-sky);
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-sky);
+      color: #7dd3fc;
+    }
+
+    .event-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+    }
+
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .tag-mission {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .tag-char {
+      background: rgba(192, 132, 252, 0.18);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.42);
+    }
+
+    .event-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+
+    .event-body {
+      font-size: 0.96rem;
+      color: #e2e8f0;
+      line-height: 1.75;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-sky);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .choice-main-text {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .choice-sub-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .choice-gain-pill {
+      color: #6ee7b7;
+    }
+
+    .choice-cost-pill {
+      color: #fcd34d;
+    }
+
+    .choice-rate-pill {
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .recent-footprints {
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .footprint-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.86rem;
+    }
+
+    .footprint-item:last-child {
+      border-bottom: none;
+    }
+
+    .footprint-age {
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-right: 6px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .entity-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .entity-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .entity-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #f8fafc;
+    }
+
+    .rank-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .ending-banner {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="error-banner" class="hidden" role="alert">
+      <span id="error-banner-text"></span>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-error">閉じる</button>
+    </div>
+
+    <!-- タイトル・キャラクター作成画面 -->
+    <section id="screen-title" class="title-screen" aria-label="キャラクター作成と開始">
+      <header class="title-hero">
+        <div class="title-badge">
+          <span>星海人生シミュレーション</span>
+          <span>v4.5.3</span>
+        </div>
+        <h1 class="title-main">星海に刻む軌跡</h1>
+        <p class="title-lead">
+          銀河の諸惑星に生まれ、運命の歩みを重ね、派閥の仲間たちと共に星海へ己の軌跡を刻む人生シミュレーション
+        </p>
+      </header>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="input-char-name">名前（空欄時はランダム命名）</label>
+          <input type="text" id="input-char-name" class="input-control" placeholder="例：アキラ / ルミナ（空欄で自動命名）" maxlength="20" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-char-gender">性別</label>
+          <select id="select-char-gender" class="select-control">
+            <option value="ランダム">ランダム</option>
+            <option value="男性">男性</option>
+            <option value="女性">女性</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-bottom: 14px;">
+        <label class="field-label" for="select-birth-planet">出身惑星・拠点（全20世界＋ランダム）</label>
+        <select id="select-birth-planet" class="select-control"></select>
+        <div id="planet-quick-chips" class="planet-chips-wrap" aria-label="出身惑星のクイック選択"></div>
+      </div>
+
+      <div id="planet-preview-box" class="planet-preview-box"></div>
+
+      <button type="button" id="btn-start-new-life" class="btn btn-primary" onclick="if(window.startNewLifeSafe){window.startNewLifeSafe(event);}">
+        この人生を始める
+      </button>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button type="button" id="btn-randomize-all" class="btn btn-secondary" onclick="if(window.randomizeSetupSafe){window.randomizeSetupSafe(event);}">
+          名前・性別・惑星をランダム設定
+        </button>
+        <button type="button" id="btn-load-save" class="btn btn-secondary" onclick="if(window.loadSaveSafe){window.loadSaveSafe(event);}">
+          保存データから再開
+        </button>
+      </div>
+    </section>
+
+    <!-- メインゲーム画面 -->
+    <main id="screen-game" class="hidden" aria-label="星海シミュレーション本編">
+      <header class="game-header">
+        <div class="profile-summary">
+          <span id="hud-name" class="profile-name">無名の旅人</span>
+          <span id="hud-gender" class="pill">男性</span>
+          <span id="hud-age" class="pill pill-age">0歳</span>
+          <span id="hud-planet" class="pill" style="border-color: rgba(56, 189, 248, 0.5); color: #bae6fd;">出身惑星：ブルー</span>
+          <span id="hud-location" class="pill" style="border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0;">現在地：ブルー</span>
+          <span id="hud-faction" class="pill pill-faction">無所属（未加入）</span>
+          <span id="hud-normal-bg" class="pill">出生背景：市民</span>
+          <button type="button" id="btn-special-bg" class="pill pill-bg-btn" title="タップして特殊出生背景の詳細を確認">
+            特殊出生背景：なし [詳細]
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btn-save-game" class="btn btn-secondary btn-sm">保存</button>
+          <button type="button" id="btn-return-title" class="btn btn-secondary btn-sm">タイトルへ</button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <!-- 左カラム：基本能力・資産 -->
+        <aside class="panel" aria-label="基本能力と資産">
+          <div class="panel-title">
+            <span>基本能力・資産</span>
+            <span id="hud-stage-label" style="font-size: 0.76rem; color: var(--text-muted);">幼少期</span>
+          </div>
+
+          <div class="core-stats-grid">
+            <div class="stat-box">
+              <div class="stat-box-head"><span>武勇・体躯</span></div>
+              <div id="stat-might" class="stat-box-val">10</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-head"><span>知性・洞察</span></div>
+              <div id="stat-intellect" class="stat-box-val">10</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-head"><span>魅力・社交</span></div>
+              <div id="stat-charm" class="stat-box-val">10</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-head"><span>意志・精神</span></div>
+              <div id="stat-will" class="stat-box-val">10</div>
+            </div>
+            <div class="stat-box credit-box">
+              <span style="font-size: 0.84rem; color: #fde68a; font-weight: 700;">保有資金（信用ポイント）</span>
+              <span id="stat-credits" class="stat-box-val" style="color: #fbbf24;">100</span>
+            </div>
+          </div>
+
+          <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.65; background: rgba(2, 6, 23, 0.45); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="font-weight: 700; color: #7dd3fc; margin-bottom: 4px;">出身・所在情報</div>
+            <div id="side-origin-planet">出身惑星：ブルー</div>
+            <div id="side-current-location" style="margin-bottom: 8px;">現在滞在：ブルー</div>
+            <div style="font-weight: 700; color: #7dd3fc; margin-bottom: 4px;">星海の指針</div>
+            <div>・16歳到達時に派閥を選択</div>
+            <div>・運命50到達で「一瞥／深化」</div>
+            <div>・運命100到達で「使令／極致」</div>
+          </div>
+        </aside>
+
+        <!-- 右カラム：メイン進行（イベント＆選択肢 → 運命傾向 → 最近の足跡）・足跡・派閥・人物録 -->
+        <section class="panel" aria-label="物語と記録">
+          <nav class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="event">メイン進行</button>
+            <button type="button" class="tab-btn" data-tab="footprints">足跡一覧</button>
+            <button type="button" class="tab-btn" data-tab="faction">所属派閥</button>
+            <button type="button" class="tab-btn" data-tab="characters">星海人物録</button>
+          </nav>
+
+          <!-- タブ1：メイン進行 -->
+          <div id="tab-panel-event">
+            <div id="ending-container" class="hidden"></div>
+            <div id="event-container"></div>
+
+            <!-- 選択肢の下に配置された運命傾向パネル -->
+            <div id="paths-panel" style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 14px;">
+              <div class="panel-title">
+                <span>運命傾向</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">50：一瞥または深化 ／ 100：使令または極致</span>
+              </div>
+              <div id="paths-container" class="path-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px;"></div>
+            </div>
+
+            <div class="recent-footprints">
+              <div style="font-size: 0.82rem; font-weight: 800; color: #7dd3fc; margin-bottom: 6px;">
+                最近の足跡（最新2件）
+              </div>
+              <div id="recent-footprints-list"></div>
+            </div>
+          </div>
+
+          <!-- タブ2：足跡一覧 -->
+          <div id="tab-panel-footprints" class="hidden">
+            <div class="panel-title">
+              <span>これまでの全足跡</span>
+              <span id="footprints-count" style="font-size: 0.78rem; color: var(--text-muted);">0件</span>
+            </div>
+            <div id="all-footprints-list" style="max-height: 540px; overflow-y: auto;"></div>
+          </div>
+
+          <!-- タブ3：所属派閥 -->
+          <div id="tab-panel-faction" class="hidden">
+            <div id="faction-detail-container"></div>
+          </div>
+
+          <!-- タブ4：星海人物録 -->
+          <div id="tab-panel-characters" class="hidden">
+            <div class="panel-title">
+              <span>星海人物録（遭遇済のみ表示）</span>
+              <span id="met-chars-count" style="font-size: 0.78rem; color: var(--text-muted);">0名</span>
+            </div>
+            <div id="characters-list-container"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 汎用モーダル（特殊出生背景・生涯の全記録詳細） -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title" style="font-size: 1.05rem; font-weight: 800; color: #7dd3fc;">詳細情報</h3>
+        <button type="button" id="btn-close-modal" class="btn btn-secondary btn-sm">閉じる</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-close-modal-footer" class="btn btn-secondary btn-sm">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. マスターデータ定義（全20惑星・運命12種・派閥14種・任務70種・全38キャラ）
+      // =========================================================================
+
+      const PATHS_DATA = {
+        trailblaze: { id: "trailblaze", name: "開拓", color: "#38bdf8", unlockedByDefault: true },
+        preservation: { id: "preservation", name: "存護", color: "#fbbf24", unlockedByDefault: true },
+        erudition: { id: "erudition", name: "知恵", color: "#c084fc", unlockedByDefault: true },
+        hunt: { id: "hunt", name: "巡狩", color: "#34d399", unlockedByDefault: true },
+        harmony: { id: "harmony", name: "調和", color: "#f472b6", unlockedByDefault: true },
+        elation: { id: "elation", name: "愉悦", color: "#fb923c", unlockedByDefault: true },
+        remembrance: { id: "remembrance", name: "記憶", color: "#60a5fa", unlockedByDefault: true },
+        beauty: { id: "beauty", name: "純美", color: "#f9a8d4", unlockedByDefault: true },
+        abundance: { id: "abundance", name: "豊穣", color: "#4ade80", unlockedByDefault: true },
+        destruction: { id: "destruction", name: "壊滅", color: "#f87171", unlockedByDefault: true },
+        nihility: { id: "nihility", name: "虚無", color: "#94a3b8", unlockedByDefault: true },
+        finality: { id: "finality", name: "終焉", color: "#e879f9", unlockedByDefault: false }
+      };
+
+      // 全20世界・惑星（隠し運命補正 pathBonus と適合出生背景 allowedNormalBgIds を設定）
+      const PLANETS_DATA = {
+        blue: {
+          id: "blue",
+          name: "ブルー",
+          env: "academic_city",
+          pathBonus: "erudition",
+          allowedNormalBgIds: ["nbg_scholar_family", "nbg_citizen", "nbg_artisan_workshop"],
+          desc: "高度な学術・都市文化が根付く母星。宇宙ステーション「ヘルタ」と深い繋がりを持ち、16歳時の「ヘルタ職員」選出の唯一の出身条件となる世界。"
+        },
+        herta_station: {
+          id: "herta_station",
+          name: "宇宙ステーション「ヘルタ」",
+          env: "space_station",
+          pathBonus: "erudition",
+          allowedNormalBgIds: ["nbg_station_researcher", "nbg_station_tech", "nbg_scholar_family"],
+          desc: "星海に浮かぶ最先端の学術研究拠点。収容区画の奇物観測や実験データの解析、研究員たちとの知的な議論が日常となる。"
+        },
+        lusaka: {
+          id: "lusaka",
+          name: "ルサカ",
+          env: "ocean_world",
+          pathBonus: "trailblaze",
+          allowedNormalBgIds: ["nbg_maritime_navigator", "nbg_island_harbor", "nbg_lighthouse_keeper"],
+          desc: "惑星全体を蒼海と無数の群島が覆う海洋惑星。潮汐観測や群島間の操船航海、未知海域の遠洋測量や海底遺跡の探索が息づく。"
+        },
+        jarilo_vi: {
+          id: "jarilo_vi",
+          name: "ヤリーロ-Ⅵ",
+          env: "frost_city",
+          pathBonus: "preservation",
+          allowedNormalBgIds: ["nbg_frost_warden", "nbg_artisan_workshop", "nbg_citizen"],
+          desc: "長い寒波を乗り越え、復興と防衛の意志が根付く雪と鉄の惑星。ベロブルグの街並みと防衛線で存護の精神が培われる。"
+        },
+        luofu: {
+          id: "luofu",
+          name: "仙舟「羅浮」",
+          env: "xianzhou",
+          pathBonus: "hunt",
+          allowedNormalBgIds: ["nbg_xianzhou_skiff", "nbg_scholar_family", "nbg_merchant_town"],
+          desc: "長生種が暮らす巨大な航行仙舟。武芸の鍛錬、星槎の往来、伝統的な市井文化や雲騎軍の規律に触れる環境。"
+        },
+        penacony: {
+          id: "penacony",
+          name: "ピノコニー",
+          env: "dream_resort",
+          pathBonus: "harmony",
+          allowedNormalBgIds: ["nbg_dream_concierge", "nbg_merchant_town", "nbg_citizen"],
+          desc: "華やかな「宴の星」と夢境が広がるリゾート宙域。音楽・社交・舞台・夢の観測など華やかさと深層が交錯する。"
+        },
+        two_phase_paradise: {
+          id: "two_phase_paradise",
+          name: "二相楽園",
+          env: "theater_world",
+          pathBonus: "elation",
+          allowedNormalBgIds: ["nbg_stage_troupe", "nbg_merchant_town", "nbg_citizen"],
+          desc: "予測不能な劇やユーモア、独特の対比が息づく舞台のような世界。機転と遊び心、奇想天外な催しに満ちている。"
+        },
+        memrich: {
+          id: "memrich",
+          name: "メムリッチ",
+          env: "memory_world",
+          pathBonus: "remembrance",
+          allowedNormalBgIds: ["nbg_scholar_family", "nbg_archive_scribe", "nbg_citizen"],
+          desc: "記憶の結晶や記録の保存・観測文化が深く根付く静謐な星。過去の断片や記録庫での思索が日常に溶け込む。"
+        },
+        thalassa: {
+          id: "thalassa",
+          name: "タラサ",
+          env: "lush_world",
+          pathBonus: "abundance",
+          allowedNormalBgIds: ["nbg_herbal_apoth", "nbg_frontier_settler", "nbg_citizen"],
+          desc: "豊かな生命活動と薬理・生態系が息づく惑星。自然環境の観察や治癒・生命の循環に触れる出来事が多い。"
+        },
+        astralis: {
+          id: "astralis",
+          name: "アストラリス",
+          env: "frontier_world",
+          pathBonus: "trailblaze",
+          allowedNormalBgIds: ["nbg_frontier_settler", "nbg_maritime_navigator", "nbg_artisan_workshop"],
+          desc: "未知の航路への憧れと星海観測の伝統を持つ開拓気質の星。航行技術や未知への一歩を踏み出すイベントが中心となる。"
+        },
+        bardia_ii: {
+          id: "bardia_ii",
+          name: "バーディア-Ⅱ",
+          env: "aesthetic_world",
+          pathBonus: "beauty",
+          allowedNormalBgIds: ["nbg_atelier_patron", "nbg_scholar_family", "nbg_citizen"],
+          desc: "芸術・美徳・高潔な精神性を重んじる気品ある世界。美学の探究や詩歌・礼節に関わるイベントが多い。"
+        },
+        puntana: {
+          id: "puntana",
+          name: "プンタナ",
+          env: "frontier_world",
+          pathBonus: "trailblaze",
+          allowedNormalBgIds: ["nbg_frontier_settler", "nbg_artisan_workshop", "nbg_merchant_town"],
+          desc: "新たなフロンティア精神と冒険心が息づく辺境の開拓星。未踏地の調査や開拓者たちのコミュニティでの経験が積める。"
+        },
+        edo_star: {
+          id: "edo_star",
+          name: "江戸星",
+          env: "festival_world",
+          pathBonus: "elation",
+          allowedNormalBgIds: ["nbg_stage_troupe", "nbg_merchant_town", "nbg_artisan_workshop"],
+          desc: "独自の祭礼や粋な芸能・賑わいが花開く情緒豊かな星。演目や市井の交流、機知に富んだ出来事が起きやすい。"
+        },
+        invas: {
+          id: "invas",
+          name: "インヴァス",
+          env: "harsh_world",
+          pathBonus: "destruction",
+          allowedNormalBgIds: ["nbg_frontier_settler", "nbg_frost_warden", "nbg_artisan_workshop"],
+          desc: "過酷な環境や戦乱の爪痕が残り、生き抜くための強さが求められる厳しい星。防衛訓練や逆境への対処が問われる出来事が多い。"
+        },
+        sidero: {
+          id: "sidero",
+          name: "シデロ",
+          env: "fortress_world",
+          pathBonus: "preservation",
+          allowedNormalBgIds: ["nbg_artisan_workshop", "nbg_frost_warden", "nbg_citizen"],
+          desc: "重厚な工業と堅牢な都市構造を持つ鍛冶・防衛の惑星。規律ある共同体や技術継承、護りの実践に関わるイベントが多い。"
+        },
+        mion: {
+          id: "mion",
+          name: "ミオン星",
+          env: "balanced_world",
+          pathBonus: null,
+          allowedNormalBgIds: ["nbg_citizen", "nbg_merchant_town", "nbg_scholar_family"],
+          desc: "穏やかな街並みと多彩な文化が交わる調和のとれた惑星。幅広い進路を自由に模索できる。"
+        },
+        northcana: {
+          id: "northcana",
+          name: "ノースカナ",
+          env: "balanced_world",
+          pathBonus: null,
+          allowedNormalBgIds: ["nbg_scholar_family", "nbg_citizen", "nbg_frontier_settler"],
+          desc: "清涼な気候と落ち着いた学術・生活圏を持つ星。観察や鍛錬などバランスの良い日常が送れる。"
+        },
+        tropical_night: {
+          id: "tropical_night",
+          name: "熱帯夜の都",
+          env: "urban_world",
+          pathBonus: null,
+          allowedNormalBgIds: ["nbg_merchant_town", "nbg_stage_troupe", "nbg_citizen"],
+          desc: "眠らないネオンと活気あふれる商業・娯楽都市。多様な人々との出会いや刺激的な出来事が多い。"
+        },
+        fall: {
+          id: "fall",
+          name: "フォール",
+          env: "quiet_world",
+          pathBonus: null,
+          allowedNormalBgIds: ["nbg_archive_scribe", "nbg_frontier_settler", "nbg_citizen"],
+          desc: "独特の地形と静かな時間の中で、内省や実地経験を積み重ねられる星。"
+        },
+        quartz: {
+          id: "quartz",
+          name: "クォーツ",
+          env: "crystal_world",
+          pathBonus: null,
+          allowedNormalBgIds: ["nbg_artisan_workshop", "nbg_merchant_town", "nbg_archive_scribe"],
+          desc: "結晶鉱脈と澄んだ空気が特徴の惑星。工芸・観測・交易など多様な体験が待っている。"
+        }
+      };
+
+      // 通常の出生背景（各惑星に適合する生活・環境背景のみ選定）
+      const NORMAL_BACKGROUNDS = [
+        {
+          id: "nbg_citizen",
+          name: "一般都市の市民",
+          desc: "穏やかな街区で育った一般的な家庭の出身。"
+        },
+        {
+          id: "nbg_scholar_family",
+          name: "書庫管理人の家庭",
+          desc: "地域の資料館や記録室を管理する家の生まれ。本や記録に囲まれて育った。"
+        },
+        {
+          id: "nbg_merchant_town",
+          name: "港湾商業区の商家の生まれ",
+          desc: "航行船や輸送船が行き交う商業区で、人々の往来と商いの活気を見て育った。"
+        },
+        {
+          id: "nbg_artisan_workshop",
+          name: "星機工房の職人の子",
+          desc: "機械整備や工芸品を扱う工房の家庭で、手先の器用さと忍耐力を培った。"
+        },
+        {
+          id: "nbg_frontier_settler",
+          name: "辺境開拓村の出身",
+          desc: "自然と隣り合わせの開拓集落で、助け合いの精神と丈夫な体を育んだ。"
+        },
+        {
+          id: "nbg_station_researcher",
+          name: "ステーション研究補助の家庭",
+          desc: "軌道上の研究施設で観測データや資材管理に携わる家庭に育った。"
+        },
+        {
+          id: "nbg_station_tech",
+          name: "軌道設備保全局の出身",
+          desc: "隔壁や生命維持装置の保守を担う技術現場の近くで育った。"
+        },
+        {
+          id: "nbg_maritime_navigator",
+          name: "外洋航法士の家系",
+          desc: "海流と星図を読み解いて群島間を渡り歩く航法士の家庭に生まれた。"
+        },
+        {
+          id: "nbg_island_harbor",
+          name: "群島港湾の船大工の生まれ",
+          desc: "潮風吹く造船と港湾の町で、船体整備と海の暮らしに親しんで育った。"
+        },
+        {
+          id: "nbg_lighthouse_keeper",
+          name: "灯台守の一族",
+          desc: "沖合の灯台を守り、夜間の航行路を照らし続けてきた家の出身。"
+        },
+        {
+          id: "nbg_frost_warden",
+          name: "防寒防衛隊の家庭",
+          desc: "極寒の防衛線や警備任務に携わる家庭で、厳しい環境に適応して育った。"
+        },
+        {
+          id: "nbg_xianzhou_skiff",
+          name: "星槎埠頭の家系",
+          desc: "仙舟の星槎往来と港湾秩序を支える家並みの中で育った。"
+        },
+        {
+          id: "nbg_dream_concierge",
+          name: "夢境迎賓館の出身",
+          desc: "華やかな迎賓と社交の場が息づく街並みで、礼節と気配りを身につけた。"
+        },
+        {
+          id: "nbg_stage_troupe",
+          name: "旅芸人・舞台座の生まれ",
+          desc: "芝居や音楽、祭りの舞台が身近にある環境で豊かな表現力に触れて育った。"
+        },
+        {
+          id: "nbg_archive_scribe",
+          name: "記録保存院の出身",
+          desc: "歴史や記憶の断片を整理し後世へ残す記録院の環境で育った。"
+        },
+        {
+          id: "nbg_herbal_apoth",
+          name: "薬草園・薬師の家庭",
+          desc: "豊かな植生と薬理の知識が受け継がれる環境で生命の巡りを見て育った。"
+        },
+        {
+          id: "nbg_atelier_patron",
+          name: "芸術工房・画廊の出身",
+          desc: "彫刻や絵画、美意識を重んじる工房や画廊の近くで育った。"
+        }
+      ];
+
+      // 特殊出生背景（運命に関連する希少な生まれ・素質）
+      const SPECIAL_BACKGROUNDS = [
+        {
+          id: "sbg_none",
+          name: "なし",
+          pathId: null,
+          desc: "特定の運命に強く結びつく特殊な出生背景は持っていない。自身の選択と歩み次第でどの運命へも自由に踏み出すことができる。",
+          effectText: "特殊運命補正なし（全運命を自由に育成可能）"
+        },
+        {
+          id: "sbg_trailblaze",
+          name: "星軌の旅人の末裔（開拓）",
+          pathId: "trailblaze",
+          desc: "かつて未知の宙域を切り開いたナナシビトの血を引く家系。幼き頃から遠い星々への尽きぬ憧れを宿している。",
+          effectText: "初期開拓傾向加算、初期知性 +2"
+        },
+        {
+          id: "sbg_preservation",
+          name: "琥珀の防壁の守り手（存護）",
+          pathId: "preservation",
+          desc: "代々防衛線の要衝を護り抜いてきた守護者一族の生まれ。揺るがぬ意志と堅固な精神を備えている。",
+          effectText: "初期存護傾向加算、初期意志 +2"
+        },
+        {
+          id: "sbg_erudition",
+          name: "博識の残響を聴く者（知恵）",
+          pathId: "erudition",
+          desc: "幼少期に演算端末の深層信号に触れ、明晰な論理思考と真理への探究心を覚醒させた特異体質者。",
+          effectText: "初期知恵傾向加算、初期知性 +2"
+        },
+        {
+          id: "sbg_hunt",
+          name: "疾風の矢先の継承者（巡狩）",
+          pathId: "hunt",
+          desc: "災厄を討ち払う狩人の系譜に生まれ、鋭い直感と迷いなき行動力を生まれながらに持つ。",
+          effectText: "初期巡狩傾向加算、初期武勇 +2"
+        },
+        {
+          id: "sbg_harmony",
+          name: "聖歌の共鳴者（調和）",
+          pathId: "harmony",
+          desc: "人々の心の旋律を自然に感じ取る感性を持ち、周囲に穏やかな協調と安らぎをもたらす生まれ。",
+          effectText: "初期調和傾向加算、初期魅力 +2"
+        },
+        {
+          id: "sbg_elation",
+          name: "仮面の笑い声の申し子（愉悦）",
+          pathId: "elation",
+          desc: "奇想天外な発想と予測不能な機転に恵まれ、退屈な日常を喜劇へと変える天性の才能を秘める。",
+          effectText: "初期愉悦傾向加算、初期魅力 +2"
+        },
+        {
+          id: "sbg_remembrance",
+          name: "記憶結晶の感応体（記憶）",
+          pathId: "remembrance",
+          desc: "過ぎ去った光景や感情の断片を鮮明に保持できる希少な記憶体質の持ち主。",
+          effectText: "初期記憶傾向加算、初期知性 +2"
+        },
+        {
+          id: "sbg_beauty",
+          name: "白薔薇の誓いの血脈（純美）",
+          pathId: "beauty",
+          desc: "気高さと芸術への深い敬愛を重んじる高潔な家系の生まれ。清らかな立ち振る舞いが人々を惹きつける。",
+          effectText: "初期純美傾向加算、初期魅力 +2"
+        },
+        {
+          id: "sbg_abundance",
+          name: "霊薬の芽吹きの体質（豊穣）",
+          pathId: "abundance",
+          desc: "生命の息吹に敏感で、草木の薬理や治癒の巡りと深く共鳴する穏やかな生命力を宿す。",
+          effectText: "初期豊穣傾向加算、初期意志 +2"
+        },
+        {
+          id: "sbg_destruction",
+          name: "劫火の残滓を宿す者（壊滅）",
+          pathId: "destruction",
+          desc: "戦火と星核の余波の中で生還した過酷な過去を持ち、内なる激しい闘争本能を秘めている。",
+          effectText: "初期壊滅傾向加算、初期武勇 +2"
+        },
+        {
+          id: "sbg_nihility",
+          name: "虚無の霧を歩む観測者（虚無）",
+          pathId: "nihility",
+          desc: "あらゆる栄華が移ろう星海の静寂を幼くして悟り、何事にも動じない冷徹な眼差しを持つ。",
+          effectText: "初期虚無傾向加算、初期意志 +2"
+        }
+      ];
+
+      // 全13派閥 ＋ 無所属（「無名客」を「ナナシビト」へ変更）
+      const FACTIONS_DATA = {
+        astral_express: {
+          id: "astral_express",
+          name: "星穹列車",
+          path: "trailblaze",
+          desc: "星神アキヴィリの遺志を継ぎ、星軌を辿って未知の世界を繋ぐナナシビトたちの旅団。",
+          rite: "星穹列車の銀色の車窓に映る星海を前に、ナナシビトとしての誓いを立て、列車の正式な乗員証を受け取った。",
+          ranks: ["見習いナナシビト", "航路開拓員", "星軌調査員", "上級ナナシビト", "星海先導者"],
+          foreignWorlds: ["未知の辺境星「ヴェスパー」", "星軌断層「エコーズ」", "氷霧の開拓星「ソラリス-IX」"]
+        },
+        herta_staff: {
+          id: "herta_staff",
+          name: "ヘルタ職員",
+          path: "erudition",
+          desc: "天才クラブ#83ヘルタが建造した宇宙ステーションの運営・研究・防衛を担う専門職員（ブルー出身者限定）。",
+          rite: "宇宙ステーション「ヘルタ」の認証ゲートを通過し、固有の研究員IDと奇物管理権限を付与された。",
+          ranks: ["見習い研究員", "区画技術職員", "主任分析官", "特級研究主任", "ステーション統括補佐"],
+          foreignWorlds: ["隔離実験宙域「ヌースの残響圏」", "観測衛星「ゼータ-7」"]
+        },
+        genius_society: {
+          id: "genius_society",
+          name: "天才クラブ／博識学会",
+          path: "erudition",
+          desc: "真理の探究に人生を捧げる知の求道者たち。博識学会の学術網から天才たちの実験領域まで知を極める。",
+          rite: "博識学会の真理の天秤に自らの論文を捧げ、学術評議会の正式会員として迎え入れられた。",
+          ranks: ["学会研究生", "常任研究員", "上級学術顧問", "学派代表", "星海の大賢者"],
+          foreignWorlds: ["大学星系「アカデミア-IV」", "隔離実験宙域「ヌースの残響圏」"]
+        },
+        cloud_knights: {
+          id: "cloud_knights",
+          name: "仙舟同盟・雲騎軍",
+          path: "hunt",
+          desc: "巡狩の嵐の矢に従い、豊穣の忌み物と外敵から仙舟同盟を護り抜く精鋭軍団。",
+          rite: "仙舟の演武場にて古の軍旗に剣を捧げ、雲騎軍の正式な兵籍と巡狩の誓約を刻んだ。",
+          ranks: ["雲騎新兵", "雲騎伍長", "雲騎百長", "雲騎驍衛", "仙舟の将軍候補"],
+          foreignWorlds: ["仙舟「朱明」", "仙舟「曜青」", "仙舟「玉殿」"]
+        },
+        ipc: {
+          id: "ipc",
+          name: "スターピースカンパニー",
+          path: "preservation",
+          desc: "琥珀の王クリフォトへの捧げ物を集めるため銀河最大の経済圏と信用ポイント体系を築く巨大企業。",
+          rite: "ピアポイントの信用契約書に電子署名を刻み、カンパニーの社員章と口座権限を受領した。",
+          ranks: ["P15 事務職員", "P25 プロジェクト主任", "P35 部門マネージャー", "P42 戦略投資幹部", "P45 理事会候補"],
+          foreignWorlds: ["商業中枢星「ピアポイント」", "資源採掘衛星「オーラム-IV」"]
+        },
+        family: {
+          id: "family",
+          name: "ファミリー",
+          path: "harmony",
+          desc: "調和のシペの祝福のもと、すべての人々が手を取り合い夢と喜びを分かち合う大いなる家族。",
+          rite: "調和の聖歌が響く祝祭の広間で杯を交わし、ファミリーの一員として温かく迎え入れられた。",
+          ranks: ["調和の歌い手", "宴の案内人", "クラークフィルム司祭", "諸家調整役", "大調和の使徒"],
+          foreignWorlds: ["音楽と夢の衛星「アリア-III」", "祝祭航路「ハーモニア」"]
+        },
+        stellaron_hunters: {
+          id: "stellaron_hunters",
+          name: "星核ハンター",
+          path: "finality",
+          desc: "運命の奴隷エリオの脚本に従い、銀河各地に散らばる「星核」を回収・導く指名手配犯集団。",
+          rite: "暗黒星雲の隠れ家でエリオの脚本の断片を受け取り、星核ハンターとしてのコードネームを授かった。",
+          ranks: ["脚本の観測者", "潜入工作員", "星核回収役", "特命実行者", "脚本の核心"],
+          foreignWorlds: ["廃墟星「ジェプタ」", "暗黒星雲「エクリプス・ヴェイル」"]
+        },
+        masked_fools: {
+          id: "masked_fools",
+          name: "仮面の愚者",
+          path: "elation",
+          desc: "愉悦の星神アッハを信奉し、退屈な世界を笑い飛ばすためなら手段を選ばぬ予測不能の道化集団。",
+          rite: "笑い声の渦巻く酒場の奥で一枚の仮面を顔に当てた瞬間、世界が極上の喜劇へと塗り替わった。",
+          ranks: ["見習い道化", "舞台の仕掛け人", "千面役者", "狂騒の演出家", "大喜劇の主役"],
+          foreignWorlds: ["酒場の星「タヴァーン」", "無重力遊園宙域「ジョーカーズ・リング」"]
+        },
+        garden_of_recollection: {
+          id: "garden_of_recollection",
+          name: "ガーデン・オブ・リコレクション",
+          path: "remembrance",
+          desc: "浮黎の眼差しのもと、物質の肉体を離れ銀河の貴重な記憶を光円錐へ保存するメモキーパーの組織。",
+          rite: "鏡像の回廊にて自らの記憶の一片を結晶へと映し出し、メモキーパーとしての視座を獲得した。",
+          ranks: ["記憶の採集者", "光円錐編纂官", "回廊の守人", "上級メモキーパー", "大記憶の司書"],
+          foreignWorlds: ["結晶図書館宙域「ミラー・アーカイブ」", "忘却の霧星「レテ-V」"]
+        },
+        knights_of_beauty: {
+          id: "knights_of_beauty",
+          name: "純美の騎士団",
+          path: "beauty",
+          desc: "失踪した純美の星神イドリラの栄光を讃え、銀河のあらゆる「純美」を護り抜く高潔な騎士団。",
+          rite: "銀の鎧を纏い白薔薇の剣を掲げ、銀河のあらゆる純美を讃え護る騎士の誓いを立てた。",
+          ranks: ["従者騎士", "白薔薇の騎士", "巡礼の聖騎士", "純美の守護騎士", "栄光の騎士団長"],
+          foreignWorlds: ["薔薇の聖域星「イドリラの庭」", "鏡面氷原星「クリスタリア」"]
+        },
+        disciples_of_sanctus_medicus: {
+          id: "disciples_of_sanctus_medicus",
+          name: "薬王秘伝／豊穣の使徒",
+          path: "abundance",
+          desc: "豊穣の薬師の奇跡を求め、生命の限界と不老不死・治癒の秘術を探究する求道者たち。",
+          rite: "霊薬の香煙が立ち込める密室で秘伝の丹薬を授かり、生命の深淵を覗く求道者となった。",
+          ranks: ["採薬使", "丹鼎見習い", "秘伝薬師", "長生導師", "豊穣の代行者"],
+          foreignWorlds: ["巨樹の密林星「ユグドラ・プライム」", "霊薬の沼沢星「アルカディア-II」"]
+        },
+        antimatter_legion: {
+          id: "antimatter_legion",
+          name: "反物質レギオン",
+          path: "destruction",
+          desc: "壊滅のナヌークの怒りを体現し、あらゆる文明と星系を灰燼へと帰す宇宙最大の破壊軍勢。",
+          rite: "戦争洪炉の劫火に焼かれ、反物質の烙印を刻まれてヴォイドレンジャーとなった。",
+          ranks: ["ヴォイドレンジャー・略奪", "ヴォイドレンジャー・蹂躙", "反物質先鋒将", "星系殲滅指揮官", "絶滅の候補者"],
+          foreignWorlds: ["焦土の戦場星「ヴァルハラ・アッシュ」", "黒曜の星砦「ネメシス-IV」", "灰燼宙域「アビス・フォージ」"]
+        },
+        galaxy_rangers: {
+          id: "galaxy_rangers",
+          name: "巡海レンジャー",
+          path: "hunt",
+          desc: "巡狩の嵐の義侠心を重んじ、星海を単身で渡り歩いて悪党と絶滅大君に立ち向かう孤高の義士たち。",
+          rite: "荒野の焚き火の前で弾丸と誓いを交わし、悪を討つ孤高の巡海レンジャーとして旅立った。",
+          ranks: ["新米レンジャー", "荒野の追跡者", "星海賞金稼ぎ", "義侠の狙撃手", "伝説のレンジャー"],
+          foreignWorlds: ["荒野の辺境星「ダストボウル」", "孤高の観測哨戒所「ローンスター-7」", "砂塵の宿場星「ガンフロンティア」"]
+        },
+        unaffiliated: {
+          id: "unaffiliated",
+          name: "無所属",
+          path: "nihility",
+          desc: "いかなる巨大組織の傘下にも入らず、自らの足と意志だけで星海を渡り歩く自由な放浪者。",
+          rite: "どの派閥の招待状も受け取らず、たった一人で自由航行船のタラップを駆け上がった。",
+          ranks: ["名もなき旅人", "自由傭兵", "星海の渡り鳥", "孤高の冒険家", "伝説の自由人"],
+          foreignWorlds: ["自由貿易港「ノーマンズ・ポート」", "星屑の漂流帯「ドリフト・ヘイヴン」"]
+        }
+      };
+
+      // 全38キャラクター（Rank 1〜5、開拓者は開始時に穹または星を非表示抽選）
+      const CHARACTERS_DATA = [
+        { id: "himeko", name: "姫子", faction: "astral_express", rank: 1, planet: "星穹列車", role: "星穹列車の修復者であり、乗員たちを温かく見守る大人の導き手。" },
+        { id: "march7th", name: "三月なのか", faction: "astral_express", rank: 1, planet: "星穹列車", role: "過去の記憶を持たず、カメラと共に開拓の旅を楽しむ快活な少女。" },
+        { id: "danheng", name: "丹恒", faction: "astral_express", rank: 1, planet: "星穹列車／仙舟「羅浮」", role: "寡黙で冷静な列車護衛兼アーカイブ管理担当。槍術に長ける。" },
+        { id: "welt", name: "ヴェルト", faction: "astral_express", rank: 1, planet: "星穹列車", role: "豊富な知識と経験を持つ思慮深い先達。列車の重鎮。" },
+        { id: "trailblazer", name: "開拓者", isTrailblazer: true, faction: "astral_express", rank: 1, planet: "星穹列車", role: "星核を宿し、星穹列車と共に未知なる星々を開拓するナナシビト。" },
+
+        { id: "asta", name: "アスター", faction: "herta_staff", rank: 2, planet: "宇宙ステーション「ヘルタ」", role: "宇宙ステーション「ヘルタ」の所長代理を務める天文学者。" },
+        { id: "arlan", name: "アーラン", faction: "herta_staff", rank: 2, planet: "宇宙ステーション「ヘルタ」", role: "ステーション防衛課の責任者。誇り高く誠実な実戦派。" },
+        { id: "herta_puppet", name: "ヘルタ人形", faction: "herta_staff", rank: 2, planet: "宇宙ステーション「ヘルタ」", role: "天才クラブ#83ヘルタが遠隔操作する自動人形。気分屋で合理主義。" },
+
+        { id: "screwllum", name: "スクリューガム", faction: "genius_society", rank: 3, planet: "宇宙ステーション「ヘルタ」", role: "天才クラブ#76。紳士的な立ち振る舞いの無機生命体学者。" },
+        { id: "ruanmei", name: "ルアン・メェイ", faction: "genius_society", rank: 4, planet: "隔離実験宙域", role: "天才クラブ#81。生命の起源を探究する静謐な研究者。" },
+        { id: "ratio", name: "レイシオ", faction: "genius_society", rank: 3, planet: "大学星系", role: "博識学会の第一級学者。愚昧を嫌い厳格な指導で真理を説く。" },
+
+        { id: "jingyuan", name: "景元", faction: "cloud_knights", rank: 4, planet: "仙舟「羅浮」", role: "仙舟「羅浮」の神策将軍。飄々としつつ大局を見通す智将。" },
+        { id: "yanqing", name: "彦卿", faction: "cloud_knights", rank: 3, planet: "仙舟「羅浮」", role: "景元付きの若き雲騎驍衛。剣の道を究めんと精進する剣士。" },
+        { id: "feixiao", name: "飛霄", faction: "cloud_knights", rank: 4, planet: "仙舟「曜青」", role: "仙舟「曜青」の天撃将軍。豪放磊落で疾風のごとき戦姫。" },
+        { id: "jiaoqiu", name: "椒丘", faction: "cloud_knights", rank: 3, planet: "仙舟「曜青」", role: "仙舟「曜青」の策士兼医士。穏やかな微笑の裏に鋭い知略を秘める。" },
+
+        { id: "topaz", name: "トパーズ", faction: "ipc", rank: 4, planet: "ピアポイント", role: "戦略投資部「十の石心」の一人。実利と再生の両立を図る現場責任者。" },
+        { id: "aventurine", name: "アベンチュリン", faction: "ipc", rank: 4, planet: "ピアポイント／ピノコニー", role: "戦略投資部「十の石心」の一人。大胆不敵な賭けで活路を開く交渉人。" },
+        { id: "jade", name: "ジェイド", faction: "ipc", rank: 5, planet: "ピアポイント", role: "戦略投資部「十の石心」の一人。対価を見極める冷徹かつ優雅な幹部。" },
+        { id: "pearl", name: "パール", faction: "ipc", rank: 4, planet: "二相楽園／ピアポイント", role: "二相楽園出身の戦略投資部「十の石心」。理知的で洗練された調整手腕を持つ。" },
+
+        { id: "robin", name: "ロビン", faction: "family", rank: 4, planet: "ピノコニー", role: "銀河に名を轟かせる歌姫。調和の響きで人々の心に寄り添う。" },
+        { id: "sunday", name: "サンデー", faction: "family", rank: 5, planet: "ピノコニー", role: "オーク家の元当主。秩序と救済のあり方を問い続ける思索家。" },
+        { id: "gallagher", name: "ギャラガー", faction: "family", rank: 2, planet: "ピノコニー", role: "ハウンド家の保安官にしてバーテンダー。渋く現実的な観察者。" },
+
+        { id: "kafka", name: "カフカ", faction: "stellaron_hunters", rank: 3, planet: "暗黒星雲", role: "エリオの脚本に従い暗躍する優雅で謎めいた実行役。" },
+        { id: "blade", name: "刃", faction: "stellaron_hunters", rank: 2, planet: "暗黒星雲", role: "古傷と剣を背負う寡黙な剣客。冷徹に任務を遂行する。" },
+        { id: "silverwolf", name: "銀狼", faction: "stellaron_hunters", rank: 2, planet: "暗黒星雲", role: "現実をゲームのようにハッキングする天才ハッカー。" },
+        { id: "firefly", name: "ホタル", faction: "stellaron_hunters", rank: 2, planet: "暗黒星雲／ピノコニー", role: "装甲「サム」を駆る戦士。儚さと強い意志を併せ持つ。" },
+
+        { id: "sparkle", name: "花火", faction: "masked_fools", rank: 1, planet: "二相楽園／江戸星", role: "千の仮面を操る予測不能の道化。舞台を掻き乱すことに愉悦を見出す。" },
+        { id: "sampo", name: "サンポ", faction: "masked_fools", rank: 2, planet: "ヤリーロ-Ⅵ／酒場の星", role: "口八丁で危機をすり抜ける神出鬼没の商人兼道化。" },
+        { id: "giovanni", name: "ジョバンニ", faction: "masked_fools", rank: 3, planet: "酒場の星「タヴァーン」", role: "壮大なゲームとイベントを企画する裕福で紳士的な仮面の愚者。" },
+
+        { id: "blackswan", name: "ブラックスワン", faction: "garden_of_recollection", rank: 1, planet: "メムリッチ", role: "記憶の輝きを収集し観測する優雅なメモキーパー。" },
+        { id: "argenti", name: "アルジェンティ", faction: "knights_of_beauty", rank: 1, planet: "バーディア-Ⅱ", role: "宇宙のあらゆる「純美」を讃え守り抜く高潔な騎士。" },
+        { id: "lingsha", name: "霊砂", faction: "disciples_of_sanctus_medicus", rank: 3, planet: "仙舟「羅浮」／タラサ", role: "香りと薬理に通じた薬理の達人。冷静で芯の強い医術師。" },
+
+        { id: "phantylia", name: "幻朧", faction: "antimatter_legion", rank: 5, planet: "焦土の戦場星", role: "絶滅大君の一角。内なる崩壊と絶望を煽る狡猾な破壊者。" },
+        { id: "fuen", name: "風焔", faction: "antimatter_legion", rank: 5, planet: "灰燼宙域", role: "一人で星系を焼き尽くすと恐れられる無口な絶滅大君。" },
+        { id: "kijaku", name: "帰寂", faction: "antimatter_legion", rank: 5, planet: "黒曜の星砦", role: "万物を無と静寂へ還す終末の絶滅大君。圧倒的な虚無と壊滅の威圧を放つ。" },
+
+        { id: "boothill", name: "ブートヒル", faction: "galaxy_rangers", rank: 2, planet: "荒野の辺境星", role: "改造身体と義侠心を持つ銀河の賞金稼ぎにしてレンジャー。" },
+        { id: "rappa", name: "乱破", faction: "galaxy_rangers", rank: 2, planet: "砂塵の宿場星", role: "忍道を掲げ悪を討つ破天荒な巡海レンジャー。" },
+        { id: "fushitu", name: "不死途", faction: "galaxy_rangers", rank: 5, planet: "孤高の観測哨戒所", role: "数多の修羅場を越えてきた歴戦の巡海レンジャーの重鎮。" }
+      ];
+
+      // 各派閥5種ずつ（全14系統 × 5 = 70種）の派閥任務生成
+      const MISSION_TEMPLATES = {
+        astral_express: [
+          { rank: "初級", title: "辺境駅の星軌ビーコン点検", statKeys: ["intellect", "will"], pathKey: "trailblaze", baseCred: 35, desc: "通信が途絶えた辺境の停車駅に降り立ち、星軌ビーコンの再起動を行う。" },
+          { rank: "中級", title: "氷霧惑星での遭難開拓隊救助", statKeys: ["might", "will"], pathKey: "trailblaze", baseCred: 55, desc: "ブリザードが吹き荒れる未開の渓谷へ入り、孤立した調査班を列車まで誘導する。" },
+          { rank: "上級", title: "星核反応の封じ込め作戦", statKeys: ["might", "intellect"], pathKey: "trailblaze", baseCred: 80, desc: "世界の理を歪める星核の暴走源へ突入し、仲間と連携して封印を完了させる。" },
+          { rank: "特級", title: "未踏星系への新航路開通", statKeys: ["will", "charm"], pathKey: "trailblaze", baseCred: 120, desc: "星神アキヴィリの残した断絶航路を突破し、新たな文明圏との国交を開く。" },
+          { rank: "中級", title: "列車アーカイブの古文書解読", statKeys: ["intellect", "charm"], pathKey: "remembrance", baseCred: 50, desc: "過去のナナシビトが遺した観測日誌を整理し、次の停泊地の危険を事前に特定する。" }
+        ],
+        herta_staff: [
+          { rank: "初級", title: "収容区画の奇物定期モニタリング", statKeys: ["intellect"], pathKey: "erudition", baseCred: 40, desc: "収容区画に保管された奇物のエネルギー波形を測定し、異常値を報告する。" },
+          { rank: "中級", title: "防衛課との侵入虚卒掃討", statKeys: ["might", "will"], pathKey: "preservation", baseCred: 60, desc: "ステーション外殻に接近したレギオン残党を迎撃し、研究区画を守り抜く。" },
+          { rank: "上級", title: "模擬宇宙の異常データ修復", statKeys: ["intellect", "will"], pathKey: "erudition", baseCred: 85, desc: "演算領域に発生した論理ノイズを解析し、シミュレーション空間を安定化させる。" },
+          { rank: "特級", title: "高危険度奇物の緊急封印プロトコル", statKeys: ["intellect", "might"], pathKey: "erudition", baseCred: 130, desc: "共鳴暴走を起こした特級奇物の封じ込めを指揮し、ステーションの崩壊を防ぐ。" },
+          { rank: "初級", title: "天文観測データの星図統合", statKeys: ["intellect", "charm"], pathKey: "erudition", baseCred: 42, desc: "アスター所長代理の観測チームと協力し、遠方星雲の最新星図を更新する。" }
+        ],
+        genius_society: [
+          { rank: "初級", title: "博識学会の公開学術査読", statKeys: ["intellect"], pathKey: "erudition", baseCred: 40, desc: "若手学者たちが提出した星海物理学論文の論理破綻を検証する。" },
+          { rank: "中級", title: "隔離実験宙域での生態観測", statKeys: ["intellect", "will"], pathKey: "erudition", baseCred: 65, desc: "特殊重力場における有機・無機生命の適応プロセスを精密記録する。" },
+          { rank: "上級", title: "反物質方程式の逆演算証明", statKeys: ["intellect"], pathKey: "erudition", baseCred: 95, desc: "未知のエネルギー変換理論を数式化し、実験炉での実証試験を成功させる。" },
+          { rank: "特級", title: "知恵の残響圏における真理実験", statKeys: ["intellect", "will"], pathKey: "erudition", baseCred: 140, desc: "ヌースの思考の残滓が漂う危険宙域で、宇宙法則の根源に触れる実験を完遂する。" },
+          { rank: "中級", title: "学会図書館の禁書アーカイブ整理", statKeys: ["intellect", "charm"], pathKey: "remembrance", baseCred: 55, desc: "失われた文明の技術体系を復元し、学会のデータベースへ統合する。" }
+        ],
+        cloud_knights: [
+          { rank: "初級", title: "仙舟港湾の星槎検問任務", statKeys: ["might", "intellect"], pathKey: "hunt", baseCred: 35, desc: "入港する商船の積荷を検査し、禁制品や危険生物の持ち込みを未然に防ぐ。" },
+          { rank: "中級", title: "魔陰の身発生区画の鎮圧", statKeys: ["might", "will"], pathKey: "hunt", baseCred: 60, desc: "理性を失った堕落者を速やかに制圧し、周囲の住民を安全な区画へ避難させる。" },
+          { rank: "上級", title: "豊穣の忌み物艦隊への奇襲作戦", statKeys: ["might", "will"], pathKey: "hunt", baseCred: 90, desc: "仙舟の航路を脅かす歩離人戦団の補給線を断ち、主力部隊を撃破する。" },
+          { rank: "特級", title: "建木残滓の深層浄化討伐", statKeys: ["might", "will"], pathKey: "hunt", baseCred: 135, desc: "巡狩の鋭鋒を振るい、蘇生を繰り返す強大な豊穣の怪物の中枢を断ち切る。" },
+          { rank: "中級", title: "雲騎新兵への剣術・陣形指導", statKeys: ["might", "charm"], pathKey: "hunt", baseCred: 50, desc: "演武場にて若手雲騎兵に槍術と連携陣形を叩き込み、部隊全体の士気を高める。" }
+        ],
+        ipc: [
+          { rank: "初級", title: "辺境星系の信用債権回収交渉", statKeys: ["charm", "intellect"], pathKey: "preservation", baseCred: 55, desc: "滞納されていた開発融資の返済計画を再構築し、双方に利のある合意を結ぶ。" },
+          { rank: "中級", title: "資源採掘衛星の労使紛争調停", statKeys: ["charm", "will"], pathKey: "preservation", baseCred: 80, desc: "採掘現場の安全基準を見直し、ストライキ寸前の現場を円満に稼働へ戻す。" },
+          { rank: "上級", title: "新規星間貿易ルートの独占契約", statKeys: ["charm", "intellect"], pathKey: "preservation", baseCred: 115, desc: "競合商会との激しい入札戦を制し、星系全体の物流網をカンパニー傘下に収める。" },
+          { rank: "特級", title: "債務危機惑星の経済再建プロジェクト", statKeys: ["intellect", "charm"], pathKey: "preservation", baseCred: 165, desc: "破綻寸前の惑星国家のインフラを買い取り、持続可能な産業都市へと再生させる。" },
+          { rank: "中級", title: "琥珀の王への献上品輸送護衛", statKeys: ["might", "will"], pathKey: "preservation", baseCred: 75, desc: "海賊宙域を突破し、貴重な鉱物資源をピアポイントの中央倉庫へ送り届ける。" }
+        ],
+        family: [
+          { rank: "初級", title: "祝祭広場の音楽会運営サポート", statKeys: ["charm"], pathKey: "harmony", baseCred: 40, desc: "各地から集まった招待客をもてなし、調和の調べが響くステージを成功させる。" },
+          { rank: "中級", title: "夢境ホテルのトラブル調停", statKeys: ["charm", "intellect"], pathKey: "harmony", baseCred: 60, desc: "異なる文化圏の客同士の対立を穏やかな対話で解きほぐし、和解へと導く。" },
+          { rank: "上級", title: "大調和の式典における合唱指揮", statKeys: ["charm", "will"], pathKey: "harmony", baseCred: 90, desc: "数万人の心を一つに繋ぐ祝祭の儀式を取り仕切り、深い安らぎをもたらす。" },
+          { rank: "特級", title: "夢境深層の悪夢侵食浄化", statKeys: ["will", "charm"], pathKey: "harmony", baseCred: 130, desc: "人々の不安から生まれた夢境の歪みを調和の光で包み込み、平和を取り戻す。" },
+          { rank: "初級", title: "ピノコニー観光航路の案内役", statKeys: ["charm", "intellect"], pathKey: "harmony", baseCred: 45, desc: "初めて宴の星を訪れた旅人たちに夢境の魅力を伝え、笑顔を広げる。" }
+        ],
+        stellaron_hunters: [
+          { rank: "初級", title: "カンパニー監視網の痕跡消去", statKeys: ["intellect"], pathKey: "nihility", baseCred: 45, desc: "指定された端末へ侵入し、仲間の移動記録と指名手配データを書き換える。" },
+          { rank: "中級", title: "脚本指定座標での星核反応誘導", statKeys: ["might", "intellect"], pathKey: "finality", baseCred: 70, desc: "エリオの脚本に記された時刻通りに防衛線を突破し、星核を所定の容器へ収める。" },
+          { rank: "上級", title: "星間艦隊包囲網からの単独脱出", statKeys: ["might", "will"], pathKey: "destruction", baseCred: 100, desc: "幾重にも張られた検問と追撃部隊を翻弄し、傷一つ負わず合流地点へ帰還する。" },
+          { rank: "特級", title: "運命の分岐点における星核回収", statKeys: ["might", "will"], pathKey: "finality", baseCred: 145, desc: "銀河の未来を左右する重要星域で強敵を退け、脚本の核心となる星核を奪取する。" },
+          { rank: "中級", title: "闇市ブローカーからの機密買い取り", statKeys: ["charm", "intellect"], pathKey: "nihility", baseCred: 65, desc: "正体を隠したまま情報屋と接触し、次の作戦に必要な星図を手に入れる。" }
+        ],
+        masked_fools: [
+          { rank: "初級", title: "堅物貴族の夜会へのサプライズ演出", statKeys: ["charm", "intellect"], pathKey: "elation", baseCred: 40, desc: "退屈な晩餐会に奇想天外な仕掛けを忍ばせ、会場全体を爆笑の渦に巻き込む。" },
+          { rank: "中級", title: "詐欺商人の金庫からの痛快逆転劇", statKeys: ["charm", "might"], pathKey: "elation", baseCred: 65, desc: "悪徳業者が溜め込んだ不正資金を華麗な手品で奪い、街の貧民街へばら撒く。" },
+          { rank: "上級", title: "無重力遊園宙域の大喜劇大会", statKeys: ["charm", "will"], pathKey: "elation", baseCred: 95, desc: "銀河中の道化たちが集う舞台で主役を張り、アッハの視線を釘付けにする。" },
+          { rank: "特級", title: "星系規模の壮大なドッキリ脚本実行", statKeys: ["intellect", "charm"], pathKey: "elation", baseCred: 135, desc: "敵対する二大勢力の決戦場を巨大な喜劇の舞台へと変え、戦火を笑いで吹き飛ばす。" },
+          { rank: "初級", title: "酒場の星での即興仮面劇", statKeys: ["charm"], pathKey: "elation", baseCred: 42, desc: "酔客たちの前で七色の声と仮面を使い分け、一晩中喝采を浴び続ける。" }
+        ],
+        garden_of_recollection: [
+          { rank: "初級", title: "廃墟都市の残留思念スキャン", statKeys: ["intellect"], pathKey: "remembrance", baseCred: 38, desc: "無人となった旧市街に残された人々の日常の記憶を光円錐へ封入する。" },
+          { rank: "中級", title: "忘却の霧星での記憶結晶サルベージ", statKeys: ["intellect", "will"], pathKey: "remembrance", baseCred: 62, desc: "記憶を奪う濃霧の中を進み、失われかけた古代文明の記録結晶を回収する。" },
+          { rank: "上級", title: "メモリスナッチャーからの記録防衛", statKeys: ["will", "intellect"], pathKey: "remembrance", baseCred: 90, desc: "記憶を改竄・略奪する侵入者を精神領域で迎え撃ち、図書館の聖域を守る。" },
+          { rank: "特級", title: "滅びゆく星の最終記憶の永続保存", statKeys: ["will", "charm"], pathKey: "remembrance", baseCred: 130, desc: "寿命を迎える星の全歴史と人々の祈りを一本の純粋な光円錐へ昇華させる。" },
+          { rank: "初級", title: "光円錐アーカイブの分類整理", statKeys: ["intellect"], pathKey: "remembrance", baseCred: 40, desc: "ミラー・アーカイブに収蔵された無数の記憶断片を時代と星系ごとに編纂する。" }
+        ],
+        knights_of_beauty: [
+          { rank: "初級", title: "辺境の荒廃した聖堂の清掃と修復", statKeys: ["will", "charm"], pathKey: "beauty", baseCred: 35, desc: "苔むした古代の彫像を磨き上げ、再び人々が集う美しい祈りの場へと蘇らせる。" },
+          { rank: "中級", title: "芸術品略奪団からの名画奪還", statKeys: ["might", "charm"], pathKey: "beauty", baseCred: 60, desc: "闇オークションにかけられようとしていた星間遺産を騎士の決闘で取り戻す。" },
+          { rank: "上級", title: "戦火に晒された劇場都市の防衛", statKeys: ["might", "will"], pathKey: "beauty", baseCred: 90, desc: "襲来する略奪者の大群の前に単身立ちはだかり、文化と人々の誇りを守り抜く。" },
+          { rank: "特級", title: "イドリラの聖域での純美の試練", statKeys: ["will", "charm"], pathKey: "beauty", baseCred: 130, desc: "鏡面氷原の果てにある聖域で自らの魂の気高さを証明し、真の騎士の輝きを得る。" },
+          { rank: "初級", title: "巡礼の旅人たちへの詩歌と護衛", statKeys: ["charm", "might"], pathKey: "beauty", baseCred: 42, desc: "危険な山道を行く旅人たちを護衛し、焚き火を囲んで純美の讃歌を捧げる。" }
+        ],
+        disciples_of_sanctus_medicus: [
+          { rank: "初級", title: "密林星での希少薬草の採取", statKeys: ["intellect", "will"], pathKey: "abundance", baseCred: 40, desc: "瘴気の立ち込める巨樹の根元から、難病を癒やす霊草を傷つけずに採取する。" },
+          { rank: "中級", title: "疫病蔓延地域への医療支援派遣", statKeys: ["intellect", "charm"], pathKey: "abundance", baseCred: 65, desc: "未知の流行病に苦しむ開拓村へ赴き、調合した霊薬で多くの命を救う。" },
+          { rank: "上級", title: "長生霊薬の精製炉制御実験", statKeys: ["intellect", "will"], pathKey: "abundance", baseCred: 95, desc: "古の丹鼎秘伝書に基づき、生命力を飛躍的に高める秘薬の精製を成功させる。" },
+          { rank: "特級", title: "枯死した世界樹への豊穣の祝福付与", statKeys: ["will", "intellect"], pathKey: "abundance", baseCred: 135, desc: "生命の循環が途絶えた惑星の大地に豊穣の霊脈を注ぎ込み、緑を芽吹かせる。" },
+          { rank: "中級", title: "負傷兵たちの再生治療施術", statKeys: ["intellect", "charm"], pathKey: "abundance", baseCred: 55, desc: "重傷を負った戦士たちの細胞活性を促し、後遺症なく戦線復帰させる。" }
+        ],
+        antimatter_legion: [
+          { rank: "初級", title: "辺境観測基地の奇襲制圧", statKeys: ["might"], pathKey: "destruction", baseCred: 45, desc: "抵抗する守備隊を反物質の奔流で押し潰し、通信施設を完全に破壊する。" },
+          { rank: "中級", title: "巡海レンジャー追撃部隊との交戦", statKeys: ["might", "will"], pathKey: "destruction", baseCred: 70, desc: "執拗に追跡してくる巡海レンジャーの待ち伏せを突破し、逆に討ち滅ぼす。" },
+          { rank: "上級", title: "惑星防衛シールド発生装置の破壊", statKeys: ["might", "intellect"], pathKey: "destruction", baseCred: 105, desc: "重装甲要塞の弱点を突き、都市を護るエネルギー障壁を内側から爆砕する。" },
+          { rank: "特級", title: "星系主力艦隊との全面殲滅戦", statKeys: ["might", "will"], pathKey: "destruction", baseCred: 150, desc: "絶滅の炎を解き放ち、立ちはだかる星系連合艦隊を灰燼へと帰す。" },
+          { rank: "中級", title: "戦争洪炉での反物質兵装精錬", statKeys: ["might", "will"], pathKey: "destruction", baseCred: 65, desc: "灼熱の洪炉に身を投じて新たな破壊の力を宿し、軍団の戦力を増強する。" }
+        ],
+        galaxy_rangers: [
+          { rank: "初級", title: "荒野の賞金首ガング団掃討", statKeys: ["might"], pathKey: "hunt", baseCred: 42, desc: "開拓民から略奪を繰り返す武装盗賊団のアジトへ踏み込み、一網打尽にする。" },
+          { rank: "中級", title: "闇奴隷商船の追跡と人質解放", statKeys: ["might", "will"], pathKey: "hunt", baseCred: 68, desc: "小惑星帯へ逃げ込んだ犯罪組織の輸送船を狙撃で足止めし、囚われた人々を救う。" },
+          { rank: "上級", title: "反物質レギオン先鋒部隊への単騎奇襲", statKeys: ["might", "will"], pathKey: "hunt", baseCred: 100, desc: "無辜の惑星へ迫るレギオンの侵略部隊を荒野で迎え撃ち、指揮官を討ち取る。" },
+          { rank: "特級", title: "絶滅大君の眷属軍団との死闘", statKeys: ["might", "will"], pathKey: "hunt", baseCred: 145, desc: "巡狩の弾丸と義侠の刃を携え、星系を脅かす破滅の使徒と真っ向から決着をつける。" },
+          { rank: "中級", title: "辺境哨戒所での狙撃訓練と情報収集", statKeys: ["intellect", "might"], pathKey: "hunt", baseCred: 58, desc: "酒場の情報網から悪党の潜伏先を割り出し、百発百中の射撃精度を研ぎ澄ます。" }
+        ],
+        unaffiliated: [
+          { rank: "初級", title: "自由貿易港での貨物護衛依頼", statKeys: ["might", "charm"], pathKey: "trailblaze", baseCred: 40, desc: "個人商人の小型輸送船に同乗し、航路上の小規模な海賊を追い払う。" },
+          { rank: "中級", title: "漂流帯での難破船サルベージ", statKeys: ["intellect", "might"], pathKey: "nihility", baseCred: 62, desc: "星屑の漂流帯に眠る古い航行船から、貴重な部品と航路データを回収する。" },
+          { rank: "上級", title: "独立都市の傭兵団防衛契約", statKeys: ["might", "will"], pathKey: "preservation", baseCred: 90, desc: "どの大国にも属さない自由都市の依頼を受け、外敵の襲撃から街を守り抜く。" },
+          { rank: "特級", title: "未知のワームホール単独踏破", statKeys: ["will", "intellect"], pathKey: "trailblaze", baseCred: 130, desc: "地図に載っていない時空の裂け目を単独でくぐり抜け、前人未到の宙域を目撃する。" },
+          { rank: "初級", title: "星間酒場での情報仲介と雑務", statKeys: ["charm", "intellect"], pathKey: "nihility", baseCred: 42, desc: "行き交う旅人たちの相談に乗り、ささやかな報酬と星海の噂話を手に入れる。" }
+        ]
+      };
+
+      // 通常イベント（幼少期 0-5歳 / 成長期 6-15歳 / 成人期 16歳+・環境＆派閥フィルタ対応）
+      const STANDARD_EVENTS = [
+        {
+          id: "evt_child_1",
+          title: "初めての星図と光る玩具",
+          minAge: 0, maxAge: 5,
+          forbiddenFactions: ["antimatter_legion"],
+          category: "幼少期",
+          text: "部屋の中に投影された小さな星図がきらめいている。まだ言葉もたどたどしいが、光る星々へ小さな手が伸びる。",
+          choices: [
+            { id: "c_ch1_a", text: "一番遠くで輝く青白い星を指さす", timeCost: { years: 1, months: 0 }, stats: { intellect: 2, will: 1 }, paths: { trailblaze: 14, erudition: 10 }, log: "遥かな星への憧れを抱き、知的好奇心の芽が育った。" },
+            { id: "c_ch1_b", text: "近くの家族や周りの人の手をとって笑う", timeCost: { years: 1, months: 0 }, stats: { charm: 2, will: 1 }, paths: { harmony: 14, preservation: 10 }, log: "周囲との温かな絆を感じながら健やかに育った。" }
+          ]
+        },
+        {
+          id: "evt_child_2",
+          title: "積み木と小さな城壁",
+          minAge: 0, maxAge: 5,
+          category: "幼少期",
+          text: "色とりどりのブロックが床に並んでいる。どのように組み上げるかで、幼い想像力が形になっていく。",
+          choices: [
+            { id: "c_ch2_a", text: "崩れない頑丈な砦を高く積み上げる", timeCost: { years: 1, months: 0 }, stats: { might: 2, will: 1 }, paths: { preservation: 15, hunt: 9 }, log: "堅実で揺るぎない構造を作ることに夢中になった。" },
+            { id: "c_ch2_b", text: "わざと派手に崩して音の響きを楽しむ", timeCost: { years: 1, months: 0 }, stats: { might: 1, charm: 2 }, paths: { elation: 14, destruction: 10 }, log: "予想外の動きと変化に目を輝かせて笑い声を上げた。" }
+          ]
+        },
+        {
+          id: "evt_child_3",
+          title: "窓辺の観察日記",
+          minAge: 0, maxAge: 5,
+          category: "幼少期",
+          text: "日々の暮らしの中で見つけた不思議な光景や音の記憶を、幼い心は鮮明に焼き付けている。",
+          choices: [
+            { id: "c_ch3_a", text: "美しい色彩や形をじっと見つめて覚える", timeCost: { years: 1, months: 0 }, stats: { charm: 2, intellect: 1 }, paths: { beauty: 14, remembrance: 12 }, log: "世界にある美しさと記憶の輝きを静かに受け止めた。" },
+            { id: "c_ch3_b", text: "小さな生き物や植物の世話をしてみる", timeCost: { years: 1, months: 0 }, stats: { will: 2, intellect: 1 }, paths: { abundance: 15, harmony: 9 }, log: "生命の息吹に触れ、穏やかな優しさを学んだ。" }
+          ]
+        },
+        {
+          id: "evt_child_station",
+          title: "展望デッキの無重力バルーン",
+          minAge: 0, maxAge: 5,
+          allowedEnvs: ["space_station"],
+          category: "幼少期・宇宙ステーション",
+          text: "宇宙ステーション「ヘルタ」の居住区画ラウンジで、重力を調整された光る球体がふわふわと浮かんでいる。",
+          choices: [
+            { id: "c_chs_a", text: "球体の軌道を追いかけて飛び跳ねる", timeCost: { years: 1, months: 0 }, stats: { might: 2, intellect: 1 }, paths: { erudition: 14, trailblaze: 10 }, log: "無重力空間での身のこなしと空間感覚を自然と身につけた。" },
+            { id: "c_chs_b", text: "観察窓の向こうに広がる星雲を眺める", timeCost: { years: 1, months: 0 }, stats: { intellect: 2, will: 1 }, paths: { remembrance: 13, nihility: 10 }, log: "広大な宇宙の静寂を幼い瞳に映した。" }
+          ]
+        },
+        {
+          id: "evt_child_ocean",
+          title: "潮騒と貝殻の羅針盤",
+          minAge: 0, maxAge: 5,
+          allowedEnvs: ["ocean_world"],
+          category: "幼少期・海洋惑星",
+          text: "海洋惑星ルサカの海上桟橋で、穏やかな波音とともに色鮮やかな貝殻や水面の煌めきが広がっている。",
+          choices: [
+            { id: "c_cho_a", text: "波のリズムに合わせて木製の小舟の模型を浮かべる", timeCost: { years: 1, months: 0 }, stats: { intellect: 2, might: 1 }, paths: { trailblaze: 16, erudition: 9 }, log: "潮の流れを肌で感じ、海への親しみを深めた。" },
+            { id: "c_cho_b", text: "真珠のように光る貝殻を集めて並べる", timeCost: { years: 1, months: 0 }, stats: { charm: 2, will: 1 }, paths: { beauty: 14, abundance: 11 }, log: "海の恵みの美しさに心を奪われた。" }
+          ]
+        },
+
+        {
+          id: "evt_youth_1",
+          title: "基礎体力と護身術の鍛錬",
+          minAge: 6, maxAge: 15,
+          category: "成長期",
+          text: "成長期を迎え、体を動かす訓練や模擬戦の機会が増えた。自分の限界をどこまで押し広げられるだろうか。",
+          choices: [
+            { id: "c_yo1_a", text: "毎日欠かさず基礎筋力と俊敏性を鍛え抜く", timeCost: { years: 1, months: 6 }, stats: { might: 4, will: 2 }, paths: { hunt: 16, destruction: 12 }, log: "鍛え上げた体躯と鋭い反射神経を手に入れた。" },
+            { id: "c_yo1_b", text: "専用の訓練機材と栄養食を揃えて効率的に鍛える（資金 -40）", timeCost: { years: 1, months: 6 }, creditCost: 40, stats: { might: 4, will: 2 }, paths: { hunt: 15, preservation: 13 }, log: "充実した設備で無理なく体を鍛え上げ、飛躍的な成長を遂げた。" }
+          ]
+        },
+        {
+          id: "evt_youth_2",
+          title: "公開討論会と星海歴史の学び",
+          minAge: 6, maxAge: 15,
+          category: "成長期",
+          text: "地域の学習施設で、星神の伝説や星間文明の興亡をテーマにした公開討論会が開かれている。",
+          choices: [
+            { id: "c_yo2_a", text: "資料を読み込み、論理的な意見を発表する", timeCost: { years: 1, months: 6 }, stats: { intellect: 4, charm: 2 }, paths: { erudition: 16, harmony: 11 }, log: "明晰な思考力と説得力のある弁論で周囲を感心させた。" },
+            { id: "c_yo2_b", text: "希少な学術データベースの利用権を購入して深掘りする（資金 -45）", timeCost: { years: 1, months: 6 }, creditCost: 45, stats: { intellect: 4, will: 2 }, paths: { erudition: 16, remembrance: 12 }, log: "膨大な記録に触れ、星海の知識を大きく広げた。" }
+          ]
+        },
+        {
+          id: "evt_youth_3",
+          title: "街角の演劇祭と賑わい",
+          minAge: 6, maxAge: 15,
+          forbiddenEnvs: ["space_station"],
+          category: "成長期",
+          text: "居住区の広場で季節の演劇祭が催され、音楽や仮面の劇団が人々を沸かせている。",
+          choices: [
+            { id: "c_yo3_a", text: "即興劇に飛び入り参加して観客を笑わせる", timeCost: { years: 1, months: 6 }, stats: { charm: 4, intellect: 2 }, paths: { elation: 17, beauty: 11 }, log: "豊かな表現力と機転で広場中の喝采を浴びた。" },
+            { id: "c_yo3_b", text: "祭りの運営スタッフとして人々の案内と警備を手伝う", timeCost: { years: 1, months: 6 }, stats: { will: 3, charm: 3 }, paths: { harmony: 15, preservation: 12 }, log: "多くの人々と協力し、催しを無事に成功へ導いた。" }
+          ]
+        },
+        {
+          id: "evt_youth_4",
+          title: "静寂の書庫と内省の時間",
+          minAge: 6, maxAge: 15,
+          category: "成長期",
+          text: "喧騒から離れた静かな空間で、自分自身の内面や世界の無常さについて深く考える時間が訪れた。",
+          choices: [
+            { id: "c_yo4_a", text: "日々の出来事や感情を克明な日誌に書き留める", timeCost: { years: 1, months: 6 }, stats: { intellect: 3, will: 3 }, paths: { remembrance: 17, beauty: 10 }, log: "過ぎ去る瞬間を言葉と記憶に刻む習慣が身についた。" },
+            { id: "c_yo4_b", text: "すべてが移ろう星海の理を静かに受け入れる", timeCost: { years: 1, months: 6 }, stats: { will: 4, intellect: 2 }, paths: { nihility: 17, abundance: 10 }, log: "動じることのない冷静な観察眼を養った。" }
+          ]
+        },
+        {
+          id: "evt_youth_station",
+          title: "宇宙ステーション模擬実験コンテスト",
+          minAge: 6, maxAge: 15,
+          allowedEnvs: ["space_station"],
+          category: "成長期・宇宙ステーション",
+          text: "宇宙ステーション「ヘルタ」の若手育成プログラムで、小型ドローンの自律制御と奇物解析の課題が出された。",
+          choices: [
+            { id: "c_yos_a", text: "独自アルゴリズムを組んで制御精度を極限まで高める", timeCost: { years: 1, months: 6 }, stats: { intellect: 4, will: 2 }, paths: { erudition: 18, trailblaze: 11 }, log: "研究員たちも目を見張る精密な制御プログラムを完成させた。" },
+            { id: "c_yos_b", text: "防衛課の模擬演習に参加し、緊急時の隔壁封鎖を学ぶ", timeCost: { years: 1, months: 6 }, stats: { might: 3, will: 3 }, paths: { preservation: 16, erudition: 12 }, log: "ステーションの安全を護る実践的な危機管理能力を身につけた。" }
+          ]
+        },
+        {
+          id: "evt_youth_ocean",
+          title: "ルサカ群島間の操船実習と遠洋測量",
+          minAge: 6, maxAge: 15,
+          allowedEnvs: ["ocean_world"],
+          category: "成長期・海洋惑星",
+          text: "海洋惑星ルサカの航海学校で、海流と風向きを読みながら未測量の群島を目指す実地航海が行われる。",
+          choices: [
+            { id: "c_yoo_a", text: "自ら舵を握り、荒波を越えて新航路の海図を描く", timeCost: { years: 1, months: 6 }, stats: { might: 3, intellect: 3 }, paths: { trailblaze: 19, hunt: 11 }, log: "荒れ狂う外洋を見事に乗りこなし、新たな海図を完成させた。" },
+            { id: "c_yoo_b", text: "高性能な六分儀と音響測深機を調達して海底地形を調べる（資金 -45）", timeCost: { years: 1, months: 6 }, creditCost: 45, stats: { intellect: 4, will: 2 }, paths: { trailblaze: 17, remembrance: 12 }, log: "精密な測量機器を駆使し、古代の海底遺跡の痕跡を発見した。" }
+          ]
+        },
+
+        {
+          id: "evt_adult_peaceful_trade",
+          title: "星間交易市と旅人たちの語らい",
+          minAge: 16, maxAge: 90,
+          forbiddenFactions: ["antimatter_legion"],
+          forbiddenEnvs: ["space_station"],
+          category: "星海の日常",
+          text: "活気あふれる都市の交易区画に、様々な星系から訪れた旅人や商人たちが集まっている。",
+          choices: [
+            { id: "c_ad1_a", text: "各地の珍品や航路情報を仕入れて見聞を広める（資金 -60）", timeCost: { years: 1, months: 6 }, creditCost: 60, stats: { intellect: 3, charm: 3 }, paths: { trailblaze: 15, harmony: 12 }, log: "異星の文化と最新情勢に触れ、視野が大きく広がった。" },
+            { id: "c_ad1_b", text: "困っている旅人の相談に乗り、無償で手助けする", timeCost: { years: 1, months: 6 }, stats: { charm: 4, will: 2 }, paths: { beauty: 14, abundance: 12 }, log: "見返りを求めぬ誠実な行動が、人々の間に温かな評判を呼んだ。" }
+          ]
+        },
+        {
+          id: "evt_adult_combat_patrol",
+          title: "辺境宙域の武装衝突と実戦鍛錬",
+          minAge: 16, maxAge: 90,
+          category: "実戦・鍛錬",
+          text: "秩序の届かぬ宙域で武装勢力との衝突が発生した。己の武勇と意志が試される局面だ。",
+          choices: [
+            { id: "c_ad2_a", text: "最前線に立ち、圧倒的な火力と技量で敵陣を突破する", timeCost: { years: 1, months: 6 }, stats: { might: 5, will: 2 }, paths: { destruction: 16, hunt: 15 }, log: "激しい戦場を駆け抜け、さらなる強さへの境地を切り開いた。" },
+            { id: "c_ad2_b", text: "防御陣形を固め、被害を最小限に抑えながら押し返す", timeCost: { years: 1, months: 6 }, stats: { will: 4, might: 3 }, paths: { preservation: 17, hunt: 12 }, log: "冷静な判断と鉄壁の守りで戦局を完全に掌握した。" }
+          ]
+        },
+        {
+          id: "evt_adult_legion_raid",
+          title: "反物質レギオン：星系防衛線への侵攻作戦",
+          minAge: 16, maxAge: 90,
+          allowedFactions: ["antimatter_legion"],
+          category: "反物質レギオン・前線",
+          text: "星の現地防衛軍と巡海レンジャーの連合部隊が構築した要塞線が眼前に広がる。ナヌークの壊滅の炎を解き放つ時だ。",
+          choices: [
+            { id: "c_adl_a", text: "先陣を切って防衛拠点を粉砕し、巡海レンジャーの精鋭を討ち取る", timeCost: { years: 1, months: 6 }, stats: { might: 6, will: 3 }, paths: { destruction: 22, nihility: 12 }, log: "防衛線を灰燼へと帰し、レギオンの猛者としてその名を刻んだ。" },
+            { id: "c_adl_b", text: "星の現地拠点とエネルギー炉を撃破し、抵抗勢力を壊滅させる", timeCost: { years: 1, months: 6 }, stats: { intellect: 4, might: 4 }, paths: { destruction: 20, nihility: 14 }, log: "防壁を内側から崩壊させ、絶望と破滅をもたらした。" }
+          ]
+        },
+        {
+          id: "evt_adult_station_research",
+          title: "宇宙ステーション：未知エネルギー波形の解析",
+          minAge: 16, maxAge: 90,
+          allowedEnvs: ["space_station"],
+          forbiddenFactions: ["antimatter_legion"],
+          category: "宇宙ステーション・研究",
+          text: "主制御室の観測アレイが、遠方星域から届く特異な知恵の波動を捕捉した。",
+          choices: [
+            { id: "c_ads_a", text: "演算リソースを集中させて波動の暗号構造を解読する", timeCost: { years: 1, months: 6 }, stats: { intellect: 5, will: 2 }, paths: { erudition: 18, remembrance: 12 }, log: "難解な信号の解読に成功し、貴重な星海観測データを得た。" },
+            { id: "c_ads_b", text: "高純度エネルギーセルを投入して実験炉の再現試験を行う（資金 -70）", timeCost: { years: 1, months: 6 }, creditCost: 70, stats: { intellect: 5, might: 2 }, paths: { erudition: 19, preservation: 11 }, log: "最新設備を用いた実験が成功し、研究部門から高い評価を受けた。" }
+          ]
+        },
+        {
+          id: "evt_adult_ocean_expedition",
+          title: "ルサカ外洋：深海神殿の浮上と調査航海",
+          minAge: 16, maxAge: 90,
+          allowedEnvs: ["ocean_world"],
+          forbiddenFactions: ["antimatter_legion"],
+          category: "海洋惑星・航海",
+          text: "大潮の夜、ルサカの未踏海域に古代の海底神殿が姿を現した。未知の記録と遺物が眠っている。",
+          choices: [
+            { id: "c_ado_a", text: "調査船を操り、渦潮を抜けて神殿内部の碑文を記録する", timeCost: { years: 1, months: 6 }, stats: { intellect: 4, will: 3 }, paths: { trailblaze: 18, remembrance: 14 }, log: "古代ルサカの航行記録を解読し、開拓の新たな道標を得た。" },
+            { id: "c_ado_b", text: "耐圧潜水艇をチャーターして深層宝物庫へ潜航する（資金 -75）", timeCost: { years: 1, months: 6 }, creditCost: 75, stats: { might: 4, intellect: 4 }, paths: { trailblaze: 19, abundance: 12 }, log: "深海の試練を越えて古代遺物を回収し、伝説の航海士と讃えられた。" }
+          ]
+        }
+      ];
+
+      // 全38キャラクター × 2種 ＝ 76種の専用交流イベント自動構築
+      const CHARACTER_EVENT_SPECS = {
+        himeko: [
+          {
+            t1: "星穹列車・姫子との特製コーヒーと航路談義",
+            d1: "展望車両で姫子が香り高い特製コーヒーを淹れてくれる。「開拓の旅路は時に険しいけれど、仲間と進む一歩には必ず意味があるわ。次の停泊地について、あなたの考えを聞かせてくれる？」",
+            c1a: "次の開拓先の星軌データを分析し、安全な着陸ルートを提案する",
+            c1b: "列車内の補給物資と高級コーヒー豆を差し入れる（資金 -65）",
+            t2: "星穹列車・姫子との機関室メンテナンス",
+            d2: "機関室のエンジン音に耳を澄ませながら、姫子がレンチを手に微笑む。「列車が星海を走り続けられるのは、こうして手をかけてくれる仲間がいるからよ。少し手伝ってもらえるかしら？」",
+            c2a: "主動力炉のエネルギー循環を調整し、出力効率を高める",
+            c2b: "最新鋭の修理パーツを調達して機関の耐久性を強化する（資金 -75）"
+          }
+        ],
+        march7th: [
+          {
+            t1: "星穹列車・三月なのかとの星海フォトセッション",
+            d1: "カメラを構えた三月なのかが元気いっぱいに駆け寄ってくる。「ねえねえ！今日のこの景色、絶対写真に残しておかなきゃ損だよ！ほら、もっと笑顔になって！」",
+            c1a: "なのかと一緒に最高のポーズを決めて記念撮影を楽しむ",
+            c1b: "最新式のホログラムアルバムと現像資材をプレゼントする（資金 -55）",
+            t2: "星穹列車・三月なのかとの弓術＆模擬戦特訓",
+            d2: "訓練スペースで氷の弓を構える三月なのかが真剣な表情を見せる。「ウチだって、みんなを護れるくらい強くなりたいんだ！ちょっと特訓に付き合ってよ！」",
+            c2a: "連携のタイミングを合わせ、息の合った模擬戦を繰り広げる",
+            c2b: "体力を支える特製栄養ドリンクと装備ケア用品を差し入れる（資金 -60）"
+          }
+        ],
+        danheng: [
+          {
+            t1: "星穹列車・丹恒とのアーカイブ記録整理",
+            d1: "静かなアーカイブ室で、丹恒が膨大な星系データを整理している。「記録は過去の残滓であると同時に、未来の危機を退ける盾にもなる。この星域の資料、一緒に確認してくれるか。」",
+            c1a: "過去の開拓記録と照合し、危険生物の生態データをまとめる",
+            c1b: "アーカイブ端末の暗号解読モジュールを増設する（資金 -65）",
+            t2: "星穹列車・丹恒との槍術の立ち合い",
+            d2: "撃雲を携えた丹恒が静かに構えをとる。「言葉よりも刃を交えた方が通じ合えることもある。手加減はしないが、お前の実力を見せてもらおう。」",
+            c2a: "鋭い踏み込みで応戦し、互いの間合いと呼吸を研ぎ澄ます",
+            c2b: "武具のメンテナンス用砥石と霊油を整えて臨む（資金 -60）"
+          }
+        ],
+        welt: [
+          {
+            t1: "星穹列車・ヴェルトとの星海戦略講義",
+            d1: "眼鏡を押し上げたヴェルトが落ち着いた声で語りかける。「星海には理屈だけでは割り切れない脅威が数多く存在する。だが、経験と知恵を積み重ねれば必ず活路は開ける。」",
+            c1a: "過去の星間危機の事例について質問し、深い洞察を学ぶ",
+            c1b: "遠征用の観測機器と分析資料一式を整えて議論する（資金 -70）",
+            t2: "星穹列車・ヴェルトとの重力制御シミュレーション",
+            d2: "ヴェルトが杖を軽く突き、訓練空間に擬似的な重力場を展開する。「極限環境下でも冷静さを失わない精神力が、開拓者には不可欠だ。」",
+            c2a: "高重力下でも揺るがぬ意志を保ち、課題を完遂する",
+            c2b: "防護スーツの安定化装置を調整して負荷試験に挑む（資金 -65）"
+          }
+        ],
+        trailblazer: [
+          {
+            t1: "星穹列車・開拓者（{TB_NAME}）との未知区画探索",
+            d1: "バットを肩に担いだ{TB_NAME}が、不敵な笑みを浮かべて合図を送ってくる。「この先に面白そうな反応があるんだ。一緒に確かめに行こうぜ！」",
+            c1a: "{TB_NAME}と背中を合わせて未知の区画へ踏み込む",
+            c1b: "探索用の高性能スキャナーと補給物資を用意する（資金 -65）",
+            t2: "星穹列車・開拓者（{TB_NAME}）との星核共鳴の語らい",
+            d2: "車窓を流れる星の光を眺めながら、{TB_NAME}が静かに呟く。「どんな運命が待っていようと、自分の進む道は自分で決める。お前もそうだろう？」",
+            c2a: "互いの信念を確かめ合い、開拓の誓いを新たにする",
+            c2b: "次の星系への旅立ちに備えて装備を万全に整える（資金 -70）"
+          }
+        ],
+        asta: [
+          {
+            t1: "ヘルタ職員・アスターとの天体観測ナイト",
+            d1: "主制御室の観測モニターの前で、アスターが目を輝かせている。「見て！この新星雲のスペクトル変化、とても興味深いの。あなたも一緒にデータを追ってみない？」",
+            c1a: "観測パラメータを調整し、新星雲の周期性を突き止める",
+            c1b: "最新型の高感度観測センサーの予算を個人的に補填する（資金 -70）",
+            t2: "ヘルタ職員・アスターとのステーション予算・運営会議",
+            d2: "山積みの決裁書類を前に、アスターが少し困ったように微笑む。「研究員のみんなが気持ちよく働ける環境を整えたいの。現場の率直な意見を聞かせてくれる？」",
+            c2a: "各部門の要望を整理し、効率的なリソース配分案をまとめる",
+            c2b: "職員ラウンジの福利厚生設備を自費で充実させる（資金 -80）"
+          }
+        ],
+        arlan: [
+          {
+            t1: "ヘルタ職員・アーランとの防衛巡回任務",
+            d1: "大剣を携えたアーランが引き締まった表情で巡回ルートを確認している。「ステーションの平和は、俺たちが最前線で守る。油断せずに行こう。」",
+            c1a: "全区画のセキュリティ異常を点検し、侵入経路を封鎖する",
+            c1b: "防衛課メンバー用の最新防護シールドを調達する（資金 -65）",
+            t2: "ヘルタ職員・アーランとのペペの散歩＆休息時間",
+            d2: "休憩時間、アーランが愛犬ペペの頭を優しく撫でながら息をつく。「いつも無理をしすぎるって周りに言われるんだが……たまにはこうして息抜きするのも悪くないな。」",
+            c2a: "アーランの労をねぎらい、穏やかな雑談で心を和ませる",
+            c2b: "ペペの高級おやつとアーランへの栄養補給品を贈る（資金 -55）"
+          }
+        ],
+        herta_puppet: [
+          {
+            t1: "ヘルタ職員・ヘルタ人形との模擬宇宙テスト",
+            d1: "くるりと回転したヘルタ人形が腕を組んでこちらを見る。「あんた、ちょうどいいところに来たわね。模擬宇宙の新しい祝福パラメータ、今すぐテストしなさい！」",
+            c1a: "即座に模擬宇宙へダイブし、膨大な戦闘データを持ち帰る",
+            c1b: "演算サーバーの冷却拡張ユニットを手配して協力する（資金 -75）",
+            t2: "ヘルタ職員・ヘルタ人形との奇物評価セッション",
+            d2: "ヘルタ人形が退屈そうにあくびをしながら奇物棚を指さす。「面白みのないガラクタばっかりね。あんたの目で、何か価値のありそうな奇物を見つけ出してみなさいよ。」",
+            c2a: "奇物の微弱なエネルギー反応を見抜き、新発見を報告する",
+            c2b: "希少な奇物鑑定キットを用意して精密測定を行う（資金 -70）"
+          }
+        ],
+        screwllum: [
+          {
+            t1: "天才クラブ・スクリューガムとの論理と詩の対話",
+            d1: "紳士的に一礼したスクリューガムが静かに語りかける。「結論：有機生命と無機生命の思考の交差こそが、知恵の新たな地平を切り開きます。あなたの見解をお聞かせください。」",
+            c1a: "生命の感情と論理の調和について深い考察を述べる",
+            c1b: "精密演算チップと紅茶セットを用意してサロンを開く（資金 -75）",
+            t2: "天才クラブ・スクリューガムとの模擬宇宙演算構築",
+            d2: "スクリューガムがホログラムの数式を展開する。「この演算領域の安定性を高めるには、多角的な視点が不可欠です。共に検証を進めましょう。」",
+            c2a: "論理構造の抜け漏れを指摘し、演算モデルを完成させる",
+            c2b: "高出力の演算補助ノードを接続して処理速度を上げる（資金 -80）"
+          }
+        ],
+        ruanmei: [
+          {
+            t1: "天才クラブ・ルアン・メェイとの生命培養観測",
+            d1: "静かな実験室で、ルアン・メェイが淡い光を放つ培養槽を見つめている。「命の芽吹きはいつも静かで、それでいて抗いがたい力に満ちているわ。……少し、観察を手伝ってくれる？」",
+            c1a: "生命反応の微細な変化を忍耐強く記録し続ける",
+            c1b: "希少な培養栄養基質と伝統菓子を差し入れる（資金 -85）",
+            t2: "天才クラブ・ルアン・メェイとの弦楽器と茶のひととき",
+            d2: "実験の手を止めたルアン・メェイが静かに茶を淹れる。「研究から離れて、ただ音色と香りを楽しむ時間も悪くないものね。あなたはどう思う？」",
+            c2a: "静謐な空間で心の機微と芸術の美しさについて語り合う",
+            c2b: "厳選された銘茶と香木を用意して優雅な時間を過ごす（資金 -80）"
+          }
+        ],
+        ratio: [
+          {
+            t1: "博識学会・レイシオの特別個別講義",
+            d1: "石膏の頭部を脇に置いたレイシオが鋭い眼差しを向ける。「愚昧は万病のもとだ。今日この場で、君の思考の甘さを徹底的に叩き直してやろう。質問はあるか？」",
+            c1a: "難解な問いに対して論理の筋道を立てて堂々と回答する",
+            c1b: "最新の学術文献と検証用実験器具を完備して講義に臨む（資金 -70）",
+            t2: "博識学会・レイシオとの学術論文共同検証",
+            d2: "レイシオが赤ペンを走らせながら鼻を鳴らす。「ふん、見どころのある仮説だが実証が甘い。真理を名乗るなら、誰にも覆せぬ証拠を積み上げろ。」",
+            c2a: "徹夜で追加実験を行い、完璧な裏付けデータを提出する",
+            c2b: "精密測定機器を導入して実験精度を飛躍的に高める（資金 -75）"
+          }
+        ],
+        jingyuan: [
+          {
+            t1: "雲騎軍・景元将軍との盤上の兵法対局",
+            d1: "神策府の静かな一室で、景元が穏やかに微笑みながら駒を勧める。「戦場での勝利は、刃を交える前の盤上で既に決まっているものさ。さあ、一局お手合わせ願おうか。」",
+            c1a: "大局を見据えた布石を打ち、将軍と知略を競い合う",
+            c1b: "上質な茶葉と銘菓を用意して将軍の英気を養う（資金 -80）",
+            t2: "雲騎軍・景元将軍との羅浮防衛視察",
+            d2: "港を見下ろす高台で、景元が遠くの星海を見つめる。「羅浮の平穏を守るには、常に数手先の危機を読んでおかねばならない。君の目には今の情勢がどう映っている？」",
+            c2a: "防衛網の強化ポイントと巡回連携の改善案を進言する",
+            c2b: "前線部隊への慰問品と最新装備の補給を手配する（資金 -85）"
+          }
+        ],
+        yanqing: [
+          {
+            t1: "雲騎軍・彦卿との飛剣演武",
+            d1: "若き雲騎驍衛・彦卿が凛とした声で剣を構える。「将軍の期待に応えるためにも、僕はもっと強くなりたいんです！全力で参りますので、どうかお相手ください！」",
+            c1a: "彦卿の鋭い剣閃を受け止め、実戦的な間合いの取り方を教える",
+            c1b: "名匠鍛造の剣手入れ道具一式を贈って鍛錬を支える（資金 -65）",
+            t2: "雲騎軍・彦卿との街中巡察任務",
+            d2: "星槎海中枢を巡察する彦卿が真剣に周囲へ目を配っている。「平和に見える時こそ、小さな異変を見逃さないことが大切ですよね。」",
+            c2a: "市民からの相談に丁寧に対応し、地域の安全を守る",
+            c2b: "巡察後の甘味処で彦卿に美味しい点心をご馳走する（資金 -55）"
+          }
+        ],
+        feixiao: [
+          {
+            t1: "雲騎軍・飛霄将軍との疾風駆逐訓練",
+            d1: "豪快に笑う天撃将軍・飛霄が拳を鳴らす。「悩む暇があるなら体を動かせ！風よりも速く駆け、一撃で敵を貫く。それが曜青の戦い方だ！」",
+            c1a: "限界を超えるスピード訓練に食らいつき、将軍を唸らせる",
+            c1b: "高負荷訓練用の特殊ウェイトと回復薬を揃えて挑む（資金 -80）",
+            t2: "雲騎軍・飛霄将軍との戦勝の美酒と語らい",
+            d2: "任務を終えた夜、飛霄が豪快に杯を掲げる。「よくやったな！戦場では背を預けられる仲間が何よりの宝だ。今夜は遠慮なく飲み明かそうぜ！」",
+            c2a: "将軍の武勇伝に耳を傾け、次の戦場への覚悟を語り合う",
+            c2b: "曜青の兵士たち全員分の宴席と銘酒を振る舞う（資金 -90）"
+          }
+        ],
+        jiaoqiu: [
+          {
+            t1: "雲騎軍・椒丘との薬膳調合と兵法談義",
+            d1: "目を細めて微笑む椒丘が、湯気の立つ鍋をかき混ぜている。「戦も料理も、火加減と素材の見極めが肝心ですよ。さあ、特製薬膳で英気を養ってください。」",
+            c1a: "薬理の知識を学びつつ、部隊の士気管理について意見を交わす",
+            c1b: "希少な薬草と香辛料を仕入れて薬膳の効能を高める（資金 -70）",
+            t2: "雲騎軍・椒丘との後方支援・医療陣構築",
+            d2: "野戦医療所の配置図を前に、椒丘が冷静に指示を出す。「前線の将兵が思い切り戦えるのは、確かな救護体制があってこそ。抜かりなく整えましょう。」",
+            c2a: "負傷兵の搬送ルートを最適化し、救護効率を向上させる",
+            c2b: "大量の救急医療キットと霊薬を前線へ調達する（資金 -75）"
+          }
+        ],
+        topaz: [
+          {
+            t1: "カンパニー・トパーズとの惑星再建事業視察",
+            d1: "帳簿を抱えたトパーズが現場を歩きながら笑顔を見せる。「数字だけじゃ見えない現場の息吹こそが、本当の資産価値を決めるの。一緒に住民の声を聞きに行こう！」",
+            c1a: "現地産業の再生プランを立案し、雇用と利益の両立を図る",
+            c1b: "初期インフラ整備のための先行投資資金を拠出する（資金 -95）",
+            t2: "カンパニー・トパーズとのカブ＆動物保護活動",
+            d2: "仕事の合間、トパーズが愛らしい小動物たちに囲まれて目を細めている。「この子たちの笑顔を守るためにも、私はカンパニーで結果を出し続けなきゃね。」",
+            c2a: "保護施設の運営を手伝い、トパーズと心温まる時間を過ごす",
+            c2b: "保護動物たちのための快適なシェルター設備を寄付する（資金 -80）"
+          }
+        ],
+        aventurine: [
+          {
+            t1: "カンパニー・アベンチュリンとの高倍率交渉ゲーム",
+            d1: "コインを弾いたアベンチュリンが挑発的に微笑む。「人生はいつだってオール・インさ。さあ、君はこのテーブルでどんなカードを切るつもりだい？」",
+            c1a: "相手の心理を読み切り、大胆な駆け引きで勝利を掴む",
+            c1b: "十分な元手チップを積んで大勝負のテーブルに着く（資金 -100）",
+            t2: "カンパニー・アベンチュリンとの夜更けの戦略会議",
+            d2: "華やかなネオンを見下ろしながら、アベンチュリンが静かにグラスを傾ける。「生き残るためには幸運だけじゃ足りない。緻密な計算と、すべてを賭ける覚悟が必要なんだ。」",
+            c2a: "次の投資案件のリスクとリターンを冷静に分析する",
+            c2b: "高級ラウンジの貸切手配と情報網の買い取りを行う（資金 -90）"
+          }
+        ],
+        jade: [
+          {
+            t1: "カンパニー・ジェイドとの「ボーンチャイナ」契約査定",
+            d1: "優雅に扇を広げたジェイドが静かに微笑む。「願いを叶えるには、それに相応しい対価が必要よ。あなたは自分の価値をどこまで理解しているのかしら？」",
+            c1a: "明確な成果と利害の一致を示し、対等な取引条件を引き出す",
+            c1b: "希少な担保資産と高額な手数料を提示して交渉に臨む（資金 -120）",
+            t2: "カンパニー・ジェイドとの星間投資ポートフォリオ構築",
+            d2: "ジェイドが冷徹かつ的確な眼差しで星系経済図を見据える。「感情に流される者は市場から退場するだけ。さあ、次の収穫の時を見極めましょう。」",
+            c2a: "新興宙域の資源価値を査定し、長期投資戦略をまとめる",
+            c2b: "特別調査チームを編成して極秘市場データを収集する（資金 -110）"
+          }
+        ],
+        pearl: [
+          {
+            t1: "カンパニー・パールとの二相楽園流・文化事業交渉",
+            d1: "洗練された所作のパールが穏やかに微笑む。「故郷・二相楽園で学んだのは、対立する価値観のあいだにこそ新たな調和と利益が生まれるということ。この案件も美しくまとめましょう。」",
+            c1a: "双方の文化を尊重した折衷案を提示し、交渉を円満成立させる",
+            c1b: "文化交流イベントの開催資金を出資して信頼を築く（資金 -95）",
+            t2: "カンパニー・パールとの戦略投資部・部門間調整",
+            d2: "複雑な利害が絡み合う会議を前に、パールが冷静に資料を整理する。「十の石心の一員として、感情ではなく理性と品格で最適解を導きます。」",
+            c2a: "各部門の主張を論理的に整理し、合意形成をサポートする",
+            c2b: "極秘監査レポートの精査システムを導入して業務を支える（資金 -90）"
+          }
+        ],
+        robin: [
+          {
+            t1: "ファミリー・ロビンとのチャリティーコンサート準備",
+            d1: "優しい微笑みを浮かべたロビンが楽譜を手に語りかける。「歌は言葉の壁を越えて、傷ついた心に希望を届けることができます。このステージをみんなと一緒に作り上げたいんです。」",
+            c1a: "会場の音響バランスと演出導線を整え、最高の舞台を支える",
+            c1b: "慈善公演の運営資金と音響機材を個人的に寄付する（資金 -90）",
+            t2: "ファミリー・ロビンとの静かな旋律の語らい",
+            d2: "公演の合間、ロビンが窓辺で小さくハミングを口ずさむ。「どんなに遠い星にいても、私たちが同じ調和の空の下にいることを忘れないでくださいね。」",
+            c2a: "ロビンの想いに寄り添い、平和への祈りを語り合う",
+            c2b: "避難民支援のための音楽教育キットを共同で手配する（資金 -80）"
+          }
+        ],
+        sunday: [
+          {
+            t1: "ファミリー・サンデーとの秩序と救済の哲学対話",
+            d1: "厳粛な面持ちのサンデーが静かに問いかける。「弱き者が傷つかずに済む楽園を築くためなら、人はどこまで自由を手放すべきなのだろうか。……君の答えを聞かせてほしい。」",
+            c1a: "人々の自律と調和のバランスについて真摯な考えを述べる",
+            c1b: "公共福祉施設の拡充計画に資金を投じて実践を示す（資金 -110）",
+            t2: "ファミリー・サンデーとの夢境の民への巡回奉仕",
+            d2: "人々の悩みを一つひとつ丁寧に聴き取るサンデーの横顔には、深い責任感が滲んでいる。「すべての魂に安息が訪れるその日まで、私は歩みを止めない。」",
+            c2a: "住民たちの陳情を整理し、現実的な解決策を共に実行する",
+            c2b: "救済基金を設立して困窮する人々の生活を支援する（資金 -100）"
+          }
+        ],
+        gallagher: [
+          {
+            t1: "ファミリー・ギャラガーとの深夜のバーカウンター",
+            d1: "グラスを磨いていたギャラガーが渋い声で笑う。「おう、お疲れさん。甘い夢ばかり見てると足元をすくわれるぜ。今夜は俺特製のノンアルコール・カクテルでも飲んでいきな。」",
+            c1a: "ピノコニーの裏事情や街の治安について情報交換する",
+            c1b: "希少な熟成シロップと最高級グラスをバーへ差し入れる（資金 -60）",
+            t2: "ファミリー・ギャラガーとのハウンド家夜間パトロール",
+            d2: "夜の路地裏を巡回するギャラガーが鋭い眼光で周囲を見渡す。「表の華やかさを守るには、裏で泥をかぶる奴が必要なのさ。背中はお前に任せるぜ。」",
+            c2a: "不審な侵入者の痕跡を追い、未然にトラブルを封じる",
+            c2b: "保安官詰所の通信機器と防衛装備を最新式へ更新する（資金 -65）"
+          }
+        ],
+        kafka: [
+          {
+            t1: "星核ハンター・カフカとの脚本の幕間",
+            d1: "優雅に微笑むカフカがゆっくりと歩み寄ってくる。「ふふ、脚本通りのタイミングで会えたわね。ねえ、あなたはこの物語の結末に、どんな『恐怖』や『希望』を抱いているのかしら？」",
+            c1a: "揺るぎない眼差しで自らの意志を示し、作戦の要点を聞く",
+            c1b: "潜入用の高級礼服と偽装ID一式を完璧に手配する（資金 -80）",
+            t2: "星核ハンター・カフカとの弦楽と潜入作戦",
+            d2: "静かなサロンでバイオリンの音色を奏でていたカフカが、ふと演奏を止める。「さあ、幕が上がる時間よ。私たちの華麗な舞台を見せてあげましょう。」",
+            c2a: "カフカの陽動に合わせ、目標施設のセキュリティを突破する",
+            c2b: "闇ルートの工作機材と脱出用シャトルを確保する（資金 -85）"
+          }
+        ],
+        blade: [
+          {
+            t1: "星核ハンター・刃との無言の剣戟鍛錬",
+            d1: "古びた支離剣を携えた刃が冷徹な視線を向ける。「……無駄な言葉は要らぬ。生き残りたければ、その刃で示せ。」",
+            c1a: "言葉少なに武器を構え、研ぎ澄まされた一撃を交わす",
+            c1b: "最高級の鍛冶炭と希少鉱石を用意して武具を整える（資金 -65）",
+            t2: "星核ハンター・刃との荒野の監視任務",
+            d2: "岩陰で静かに標的の移動を待つ刃は、まるで彫像のように微動だにしない。「……時が来た。一息に片付ける。」",
+            c2a: "刃の突撃に合わせて敵の退路を断ち、任務を完遂する",
+            c2b: "長距離偵察用の光学スコープと隠密装備を準備する（資金 -60）"
+          }
+        ],
+        silverwolf: [
+          {
+            t1: "星核ハンター・銀狼との超次元ハッキング対戦",
+            d1: "ホログラムキーボードを叩く銀狼が不敵に笑う。「カンパニーのファイアウォールなんて、ただのチュートリアルだよ。あんたもサブプレイヤーとして参加する？」",
+            c1a: "銀狼の指示通りにプロキシ経路を切り替え、防衛網を突破する",
+            c1b: "特注の量子演算プロセッサを差し入れて処理を加速させる（資金 -70）",
+            t2: "星核ハンター・銀狼との最新アーケードゲーム攻略",
+            d2: "任務の合間、銀狼が真剣な顔つきでゲーム画面を睨んでいる。「この隠しボスのパターン、あと少しで完全解析できるのに……！ほら、協力プレイいくよ！」",
+            c2a: "完璧な連携操作でノーダメージクリアを達成する",
+            c2b: "限定版のゲーム機とレアアイテムコードをプレゼントする（資金 -60）"
+          }
+        ],
+        firefly: [
+          {
+            t1: "星核ハンター・ホタルとの屋上の星眺め",
+            d1: "夜風に髪をなびかせたホタルが優しく微笑む。「限られた時間だからこそ、今この瞬間の輝きを大切にしたいの。……あなたと一緒に見る星空は、とても綺麗ね。」",
+            c1a: "ホタルの夢やこれから叶えたい願いに静かに耳を傾ける",
+            c1b: "彼女のお気に入りの甘いケーキと温かい飲み物を差し入れる（資金 -55）",
+            t2: "星核ハンター・ホタルとの装甲「サム」共同戦線",
+            d2: "紅蓮の炎を纏う装甲「サム」が戦場に降り立つ。『作戦開始。目標を完全に焼却し、突破口を開く——遅れるな！』",
+            c2a: "サムの圧倒的な突破力に続き、星核の確保を迅速に行う",
+            c2b: "装甲の冷却システム用特殊冷媒を事前に調達して支える（資金 -75）"
+          }
+        ],
+        sparkle: [
+          {
+            t1: "仮面の愚者・花火との千面トリック劇場",
+            d1: "狐の仮面を揺らした花火がクスクスと笑う。「ねえねえ、どっちが本物の『私』か当ててみる？ハズレたら、ちょっと面白い爆竹が鳴っちゃうかもよ。」",
+            c1a: "鋭い観察眼で本物の花火を見抜き、逆に驚かせてみせる",
+            c1b: "特注の豪華花火セットと小道具を買い込んで舞台を盛り上げる（資金 -60）",
+            t2: "仮面の愚者・花火との退屈打破サプライズ計画",
+            d2: "花火が瞳を輝かせて企みを囁く。「あの堅物な連中の顔が真っ青になる最高のジョークを思いついたの！一緒に一世一代の舞台を仕掛けようよ！」",
+            c2a: "完璧なタイミングの演技で計画を成功させ、大笑いする",
+            c2b: "幻影投影装置をレンタルして演出のスケールを倍増させる（資金 -65）"
+          }
+        ],
+        sampo: [
+          {
+            t1: "仮面の愚者・サンポとの極秘「お宝」ビジネス",
+            d1: "揉み手をしながら現れたサンポが声を潜める。「いやぁ、親友！あんただから特別に教えるんだがね、今まさに化ける超お宝ルートがあるんだよ！」",
+            c1a: "話の誇張を見抜きつつ、本当に価値ある情報だけを抜き取る",
+            c1b: "元手資金を出資してサンポの怪しい商売に乗ってみる（資金 -65）",
+            t2: "仮面の愚者・サンポとの危機一髪・煙幕脱出劇",
+            d2: "追っ手に囲まれた瞬間、サンポがニヤリと笑って煙玉を取り出す。「おっと、ここからがサンポ・コースキの真骨頂！親友、合図と同時に走るぜ！」",
+            c2a: "サンポの陽動に合わせて裏路地を駆け抜け、鮮やかに撒く",
+            c2b: "高性能な閃光煙幕弾を事前に用意して脱出路を切り開く（資金 -60）"
+          }
+        ],
+        giovanni: [
+          {
+            t1: "仮面の愚者・ジョバンニとの星間エーテルゲーム大会",
+            d1: "優雅なタキシード姿のジョバンニが手を広げる。「ようこそ、我が友よ！銀河中の熱狂を集める新たなゲームのテストプレイに、ぜひ君の知恵と遊び心を貸してほしい！」",
+            c1a: "ゲームのルールバランスを検証し、白熱する逆転要素を提案する",
+            c1b: "大会の優勝賞品と会場装飾のスポンサー資金を提供する（資金 -85）",
+            t2: "仮面の愚者・ジョバンニとの仮面舞踏会の主催",
+            d2: "ジョバンニがグラスを掲げて微笑む。「仮面の愚者にとって、人生は盛大な祝祭だ。今夜は立場も肩書きも忘れ、最高の愉悦を味わおうじゃないか！」",
+            c2a: "華麗な立ち振る舞いで招待客をもてなし、宴を成功に導く",
+            c2b: "最高級のヴィンテージ飲料と楽団を手配して夜会を彩る（資金 -80）"
+          }
+        ],
+        blackswan: [
+          {
+            t1: "ガーデン・ブラックスワンとの運命のタロット占い",
+            d1: "紫のヴェールを揺らしたブラックスワンが微笑みながらカードを並べる。「記憶の川面には、すでにあなたの未来の輝きが映っているわ。さあ、一枚引いてみる？」",
+            c1a: "示されたカードの象徴を読み解き、自らの記憶と向き合う",
+            c1b: "純度の高い空の光円錐結晶を用意して記録の儀に臨む（資金 -65）",
+            t2: "ガーデン・ブラックスワンとの忘れられた記憶の復元",
+            d2: "ブラックスワンが指先で空中に光の粒子を描く。「誰にも知られずに消えゆく美しい記憶ほど、守りたくなるものね。一緒にその断片を紡ぎましょう。」",
+            c2a: "記憶の共鳴に精神を集中させ、失われた物語を復元する",
+            c2b: "精神安定用の香炉と水晶レンズを整えて観測を支える（資金 -60）"
+          }
+        ],
+        argenti: [
+          {
+            t1: "純美の騎士団・アルジェンティとの薔薇の決闘演武",
+            d1: "銀の鎧を輝かせたアルジェンティが胸に手を当てて一礼する。「おお、なんと高潔な魂の輝きか！我が友よ、純美の星神イドリラの名のもとに、清らかな槍の演武を交えよう！」",
+            c1a: "正々堂々と正面から立ち合い、騎士の礼節と武勇を交わす",
+            c1b: "最高級の鎧磨き油と真紅の薔薇の花束を贈って敬意を表す（資金 -60）",
+            t2: "純美の騎士団・アルジェンティとの星海巡礼詩歌会",
+            d2: "満天の星の下、アルジェンティが朗々と詩を詠み上げる。「宇宙のあらゆる命、そして困難に立ち向かう勇気そのものが、何よりも尊い『純美』なのだ！」",
+            c2a: "アルジェンティの情熱に応え、自らの信念を詩に託して語る",
+            c2b: "旅の途中の開拓民たちへ食料と花々を分かち合う（資金 -65）"
+          }
+        ],
+        lingsha: [
+          {
+            t1: "薬王秘伝／豊穣の使徒・霊砂との薫香調合",
+            d1: "香炉から立ち昇る繊細な煙を見つめながら、霊砂が静かに語る。「香りは心の乱れを鎮め、生命の巡りを整える鍵。焦らず、一滴ずつの配合を見極めましょう。」",
+            c1a: "薬草の配合比率を精密に計算し、上質な鎮静香を完成させる",
+            c1b: "遠方星系産の希少な香木と霊草を仕入れて調合に挑む（資金 -75）",
+            t2: "薬王秘伝／豊穣の使徒・霊砂との秘伝丹薬精製",
+            d2: "霊砂が凛とした眼差しで丹鼎の火加減を見守っている。「命を扱う者に妥協は許されません。この一粒が、多くの命を救う礎となるのですから。」",
+            c2a: "徹夜で火候を制御し、不純物のない霊薬を精製する",
+            c2b: "特製の耐熱薬鼎と高純度精製水を調達して作業を支える（資金 -80）"
+          }
+        ],
+        phantylia: [
+          {
+            t1: "反物質レギオン・幻朧との破滅の策謀",
+            d1: "妖艶な笑みを浮かべた絶滅大君・幻朧が扇を揺らす。「ふふ……力押しだけで星を砕くなど無粋というもの。内側から疑心暗鬼を植え付け、自ら崩壊させる方がよほど愉快であろう、お主？」",
+            c1a: "敵対勢力の内部不和を突く策を献上し、幻朧を満足させる",
+            c1b: "工作用の偽装通信網と破壊工作資材を大量に調達する（資金 -110）",
+            t2: "反物質レギオン・幻朧との豊穣と壊滅の実験",
+            d2: "幻朧が冷ややかな瞳でお主を見据える。「生への執着が極まった時こそ、壊滅の甘美な味が際立つのだ。さあ、お主の力もこの盤上で示してみせよ。」",
+            c2a: "圧倒的な壊滅の波動を放ち、前線の防衛拠点を内側から崩す",
+            c2b: "特殊エネルギー増幅器を投入して破壊規模を拡大する（資金 -115）"
+          }
+        ],
+        fuen: [
+          {
+            t1: "反物質レギオン・風焔との灰燼星域行軍",
+            d1: "黒曜の鎧を纏う絶滅大君・風焔は一言も発さず、ただ燃え盛る星々の方角へ歩みを進める。その背中から放たれる圧倒的な熱量と殺気が空間そのものを歪めている。",
+            c1a: "言葉なく風焔の後に続き、立ちはだかる艦隊を真っ向から焼き払う",
+            c1b: "高熱環境に耐える反物質強化兵装を整えて戦場へ突入する（資金 -115）",
+            t2: "反物質レギオン・風焔との静寂の鍛錬場",
+            d2: "焦土と化した戦場の中心で、風焔がふと立ち止まりこちらを一瞥する。わずかな動きの中に、星系一つを灰へと変える絶滅の極意が凝縮されていた。",
+            c2a: "極限のプレッシャーの中で技を磨き、壊滅の本質を体得する",
+            c2b: "戦争洪炉の希少燃料を投じて武器の破壊力を限界まで高める（資金 -120）"
+          }
+        ],
+        kijaku: [
+          {
+            t1: "反物質レギオン・帰寂との終末の観測",
+            d1: "音も光も吸い込むような静寂を纏う絶滅大君・帰寂が、冷徹な声で呟く。「あらゆる喧騒も、文明の輝きも、やがては静かなる終焉へと還る。……お前もその理を見届けるがいい。」",
+            c1a: "帰寂の放つ虚無と壊滅の威圧に耐え抜き、冷徹な戦闘力を研ぎ澄ます",
+            c1b: "重力遮断シールドと特殊観測装置を用意して随行する（資金 -115）",
+            t2: "反物質レギオン・帰寂との星砦防衛突破",
+            d2: "帰寂が片手を掲げると、堅牢だった星系要塞の防壁が音もなく崩れ落ちていく。「抵抗は無意味だ。残された残党をすべて無へと還せ。」",
+            c2a: "崩壊した要塞へ一気に突入し、敵司令部を完全に沈黙させる",
+            c2b: "広域制圧用の反物質弾頭を投入して殲滅を完遂する（資金 -120）"
+          }
+        ],
+        boothill: [
+          {
+            t1: "巡海レンジャー・ブートヒルとの荒野の早撃ち勝負",
+            d1: "改造義手の指でリボルバーを回したブートヒルがニヤリと笑う。「ベイビー、この星系で生き残りたきゃ、悪党より0.1秒速く引き金を引くこった！ほら、空き缶を撃ち抜いてみな！」",
+            c1a: "電光石火の反射神経で標的を撃ち抜き、ブートヒルを唸らせる",
+            c1b: "特注の精密徹甲弾とメンテナンスオイルを買い込んで挑む（資金 -65）",
+            t2: "巡海レンジャー・ブートヒルとの悪徳カンパニー支部襲撃",
+            d2: "ブートヒルが怒りを滲ませながら銃弾を装填する。「無辜の開拓民から搾り取るクソ野郎どもは許さねぇ。派手にブチかましてやろうぜ！」",
+            c2a: "ブートヒルと息を合わせて敵拠点を急襲し、奪われた物資を取り戻す",
+            c2b: "突破用の爆薬と逃走用バイクの燃料を手配して作戦を支える（資金 -70）"
+          }
+        ],
+        rappa: [
+          {
+            t1: "巡海レンジャー・乱破との忍法・星海修行",
+            d1: "グラフィティが彩る路地裏から跳躍した乱破が凛と印を結ぶ。「忍法・星海疾風！悪しき魑魅魍魎を討つため、共に『忍道』の極意を磨くでござる！」",
+            c1a: "乱破の変幻自在な機動術に食らいつき、立体戦闘技術を習得する",
+            c1b: "特製の手裏剣型ガジェットと忍装束の強化素材を贈る（資金 -65）",
+            t2: "巡海レンジャー・乱破とのラップ＆忍術ライブ討伐",
+            d2: "ビートを刻みながら敵陣へ躍り込む乱破が快活に叫ぶ。「リズムに乗れば恐怖など霧散する！悪党どもに正義のパンチラインを叩き込むでござる！」",
+            c2a: "軽快な身のこなしで敵の包囲を翻弄し、一斉に制圧する",
+            c2b: "音響増幅スピーカーと閃光弾を組み合わせて派手な奇襲を仕掛ける（資金 -60）"
+          }
+        ],
+        fushitu: [
+          {
+            t1: "巡海レンジャー・不死途との極限サバイバル訓練",
+            d1: "数多の傷跡を刻んだ歴戦のレンジャー・不死途が静かに刃を抜く。「巡海レンジャーに後ろ盾はない。頼れるのは己の腕と研ぎ澄まされた直感だけだ。生き抜く術を叩き込んでやる。」",
+            c1a: "過酷な環境下での追跡と一撃必殺の剣技を徹底的に学ぶ",
+            c1b: "過酷宙域対応のサバイバル装備と武器強化材を揃えて臨む（資金 -95）",
+            t2: "巡海レンジャー・不死途との絶滅大君眷属討伐行",
+            d2: "夜風が吹き抜ける荒野で、不死途が静かに視線を向ける。「巡狩の矢が向かう先に、逃げ場など存在しない。お前の覚悟、その目に宿っているか？」",
+            c2a: "揺るぎない意志を示し、強大な賞金首との正面決戦に挑む",
+            c2b: "長距離航行と追跡用の補給物資を万全に整えて出撃する（資金 -100）"
+          }
+        ]
+      };
+
+      const CHARACTER_EVENTS = [];
+      CHARACTERS_DATA.forEach((ch) => {
+        const pair = CHARACTER_EVENT_SPECS[ch.id] && CHARACTER_EVENT_SPECS[ch.id][0];
+        if (!pair) return;
+        const basePath = FACTIONS_DATA[ch.faction]?.path || "trailblaze";
+
+        CHARACTER_EVENTS.push({
+          id: `evt_char_${ch.id}_1`,
+          title: pair.t1,
+          minAge: 16,
+          maxAge: 95,
+          characterId: ch.id,
+          category: "派閥・交流",
+          text: pair.d1,
+          choices: [
+            {
+              id: `c_ch_${ch.id}_1a`,
+              text: pair.c1a,
+              timeCost: { years: 1, months: 6 },
+              stats: { intellect: 3, might: 2, charm: 2 },
+              paths: { [basePath]: 18, trailblaze: 10 },
+              relationDelta: 5,
+              log: `${ch.name}との交流を深め、互いの信頼を確かめ合った。`
+            },
+            {
+              id: `c_ch_${ch.id}_1b`,
+              text: pair.c1b,
+              timeCost: { years: 1, months: 6 },
+              creditCost: 70,
+              stats: { charm: 3, will: 3 },
+              paths: { [basePath]: 18, harmony: 11 },
+              relationDelta: 7,
+              log: `資金を惜しまず協力したことで、${ch.name}から厚い信頼を得た。`
+            }
+          ]
+        });
+
+        CHARACTER_EVENTS.push({
+          id: `evt_char_${ch.id}_2`,
+          title: pair.t2,
+          minAge: 16,
+          maxAge: 95,
+          characterId: ch.id,
+          category: "派閥・交流",
+          text: pair.d2,
+          choices: [
+            {
+              id: `c_ch_${ch.id}_2a`,
+              text: pair.c2a,
+              timeCost: { years: 1, months: 6 },
+              stats: { might: 3, will: 3 },
+              paths: { [basePath]: 19, hunt: 10 },
+              relationDelta: 6,
+              log: `${ch.name}と共に困難を乗り越え、固い絆を築いた。`
+            },
+            {
+              id: `c_ch_${ch.id}_2b`,
+              text: pair.c2b,
+              timeCost: { years: 1, months: 6 },
+              creditCost: 75,
+              stats: { intellect: 3, will: 3 },
+              paths: { [basePath]: 19, preservation: 11 },
+              relationDelta: 8,
+              log: `万全の備えを整えて支えたことで、${ch.name}に実力を認められた。`
+            }
+          ]
+        });
+      });
+
+      const RANDOM_NAMES_MALE = [
+        "アキラ", "カイト", "レン", "セツナ", "ハルト", "レオン", "ユウキ", "ソウタ",
+        "アルト", "シリウス", "オリオン", "ルカ", "ノア", "シオン", "ミコト", "カズマ"
+      ];
+
+      const RANDOM_NAMES_FEMALE = [
+        "ルミナ", "アリア", "セレナ", "ミオ", "カノン", "ステラ", "ユナ", "リン",
+        "ソフィア", "ノエル", "アイリス", "カスミ", "ヒカリ", "レイナ", "エルナ", "シズク"
+      ];
+
+      // =========================================================================
+      // 2. ゲームエンジン本体
+      // =========================================================================
+      const GameEngine = {
+        state: null,
+        activeTab: "event",
+
+        scaleBaseGain(val) {
+          const n = Number(val) || 0;
+          if (n <= 0) return 0;
+          return Math.max(1, Math.round((n * 4) / 15));
+        },
+
+        applyFundingMultiplier(val, hasCreditCost) {
+          const n = Number(val) || 0;
+          if (n <= 0) return 0;
+          return hasCreditCost ? Math.max(n + 1, Math.round(n * 1.5)) : n;
+        },
+
+        applyPlanetPathBonus(pathId, amount, birthPlanetId) {
+          const base = Number(amount) || 0;
+          if (base <= 0) return 0;
+          const bpId = birthPlanetId || (this.state && this.state.birthPlanetId) || "";
+          const planet = PLANETS_DATA[bpId];
+          if (planet && planet.pathBonus === pathId) {
+            return Math.max(base + 1, Math.round(base * 1.2));
+          }
+          return base;
+        },
+
+        calcChoiceStatGains(choice) {
+          const hasCost = (Number(choice.creditCost) || 0) > 0;
+          const result = {};
+          const rawStats = choice.stats || {};
+          Object.keys(rawStats).forEach((k) => {
+            const rawVal = Number(rawStats[k]) || 0;
+            if (rawVal <= 0) return;
+            const scaled = this.scaleBaseGain(rawVal);
+            result[k] = this.applyFundingMultiplier(scaled, hasCost);
+          });
+          return result;
+        },
+
+        calcChoicePathGains(choice, birthPlanetId) {
+          const hasCost = (Number(choice.creditCost) || 0) > 0;
+          const result = {};
+          const rawPaths = choice.paths || {};
+          Object.keys(rawPaths).forEach((pid) => {
+            const rawVal = Number(rawPaths[pid]) || 0;
+            if (rawVal <= 0) return;
+            const scaled = this.scaleBaseGain(rawVal);
+            const funded = this.applyFundingMultiplier(scaled, hasCost);
+            const withPlanet = this.applyPlanetPathBonus(pid, funded, birthPlanetId);
+            result[pid] = Math.max(1, Math.round(withPlanet * 0.6));
+          });
+          return result;
+        },
+
+        isPathUnlocked(pathId) {
+          const p = PATHS_DATA[pathId];
+          if (!p) return false;
+          if (p.unlockedByDefault) return true;
+          return Boolean(this.state && this.state.finalityUnlocked);
+        },
+
+        getMilestone50Label(pathId) {
+          return ["trailblaze", "nihility", "beauty", "remembrance"].includes(pathId) ? "深化" : "一瞥";
+        },
+
+        getEmanatorTitle(pathId, stateObj) {
+          const s = stateObj || this.state;
+          const pName = PATHS_DATA[pathId]?.name || pathId;
+          if (!s) return `${pName}の使令`;
+
+          if (pathId === "destruction" && s.faction === "antimatter_legion") {
+            return "絶滅大君";
+          }
+          if (pathId === "hunt" && s.faction === "cloud_knights") {
+            const rankInfo = this.getFactionRankInfo("cloud_knights", s.factionRankPoints);
+            if (rankInfo.level >= rankInfo.maxLevel) {
+              return "仙舟の将軍";
+            }
+          }
+          if (pathId === "trailblaze") {
+            return "開拓の極致";
+          }
+          if (["beauty", "remembrance"].includes(pathId)) {
+            return `${pName}の極致`;
+          }
+          return `${pName}の使令`;
+        },
+
+        rollElapsedTime(choice) {
+          if (!choice || choice.isMissionSkip) {
+            return { years: 0, months: 0 };
+          }
+          const raw = choice.timeCost || { years: 1, months: 0 };
+          const baseTotalMonths = Math.round((Number(raw.years) || 0) * 12 + (Number(raw.months) || 0));
+          if (baseTotalMonths <= 0) {
+            return { years: 0, months: 0 };
+          }
+          const scaledMonths = Math.max(1, Math.round(baseTotalMonths * 0.8));
+          const factor = 0.85 + Math.random() * 0.30;
+          const finalMonths = Math.max(1, Math.round(scaledMonths * factor));
+          return {
+            years: Math.floor(finalMonths / 12),
+            months: finalMonths % 12
+          };
+        },
+
+        formatBaseTimeHint(choice) {
+          if (!choice || choice.isMissionSkip) return "時間経過なし";
+          const raw = choice.timeCost || { years: 1, months: 0 };
+          const baseTotalMonths = Math.round((Number(raw.years) || 0) * 12 + (Number(raw.months) || 0));
+          const approxMonths = Math.max(1, Math.round(baseTotalMonths * 0.8));
+          const y = Math.floor(approxMonths / 12);
+          const m = approxMonths % 12;
+          return y > 0 && m > 0 ? `約${y}年${m}ヶ月` : y > 0 ? `約${y}年` : `約${m}ヶ月`;
+        },
+
+        formatExactDuration(tc) {
+          const y = Math.floor(Number(tc?.years) || 0);
+          const m = Math.floor(Number(tc?.months) || 0);
+          if (y === 0 && m === 0) return "0ヶ月";
+          if (y > 0 && m > 0) return `${y}年${m}ヶ月`;
+          if (y > 0) return `${y}年`;
+          return `${m}ヶ月`;
+        },
+
+        formatAgeText(years, months) {
+          const y = Math.floor(Number(years) || 0);
+          const m = Math.floor(Number(months) || 0);
+          return m > 0 ? `${y}歳${m}ヶ月` : `${y}歳`;
+        },
+
+        getLifeStageLabel(ageYears) {
+          if (ageYears < 6) return "幼少期（0〜5歳）";
+          if (ageYears < 16) return "成長期（6〜15歳）";
+          if (ageYears < 40) return "青年期・星海活動期";
+          if (ageYears < 65) return "壮年期・円熟期";
+          return "晩年期・伝説の時代";
+        },
+
+        getFactionRankInfo(factionId, rankPoints) {
+          const f = FACTIONS_DATA[factionId] || FACTIONS_DATA.unaffiliated;
+          const pts = Math.max(0, Number(rankPoints) || 0);
+          let level = 1;
+          if (pts >= 100) level = 5;
+          else if (pts >= 70) level = 4;
+          else if (pts >= 40) level = 3;
+          else if (pts >= 15) level = 2;
+          const title = f.ranks[level - 1] || f.ranks[0];
+          return { level, maxLevel: 5, title, points: pts };
+        },
+
+        calcMissionSuccessDetail(mission, stateObj) {
+          const s = stateObj || this.state;
+          const rankTable = {
+            "初級": { base: 50, min: 20, max: 100 },
+            "中級": { base: 40, min: 15, max: 95 },
+            "上級": { base: 30, min: 10, max: 90 },
+            "特級": { base: 20, min: 10, max: 85 }
+          };
+          const cfg = rankTable[mission.rank] || rankTable["初級"];
+          const statKeys = mission.statKeys && mission.statKeys.length > 0 ? mission.statKeys : ["might"];
+          const statSum = statKeys.reduce((acc, k) => acc + (Number(s?.stats?.[k]) || 10), 0);
+          const statAvg = statSum / statKeys.length;
+          const statBonus = Math.floor(statAvg * 0.25);
+
+          const pathVal = Number(s?.paths?.[mission.pathKey]) || 0;
+          const pathBonus = Math.floor(pathVal * 0.15);
+
+          const rankInfo = this.getFactionRankInfo(s?.faction || "unaffiliated", s?.factionRankPoints || 0);
+          const rankBonus = (rankInfo.level - 1) * 3;
+
+          const rawTotal = cfg.base + statBonus + pathBonus + rankBonus;
+          const finalRate = Math.min(cfg.max, Math.max(cfg.min, rawTotal));
+
+          return {
+            finalRate,
+            base: cfg.base,
+            statBonus,
+            pathBonus,
+            rankBonus,
+            maxCap: cfg.max
+          };
+        },
+
+        resolveCharacterDisplayName(charObj, stateObj) {
+          const s = stateObj || this.state;
+          if (!charObj) return "不明な人物";
+          if (charObj.isTrailblazer) {
+            return (s && s.trailblazerVariant) ? s.trailblazerVariant : "開拓者";
+          }
+          return charObj.name;
+        },
+
+        resolveCharacterDisplayRole(charObj, stateObj) {
+          const s = stateObj || this.state;
+          if (!charObj) return "";
+          if (charObj.isTrailblazer) {
+            const vName = (s && s.trailblazerVariant) || "開拓者";
+            return `星核を宿し、星穹列車と共に未知なる星々を開拓するナナシビト（${vName}）。`;
+          }
+          return charObj.role;
+        },
+
+        pickPlanetMatchedNormalBackground(planetObj) {
+          const allowedIds = (planetObj && Array.isArray(planetObj.allowedNormalBgIds) && planetObj.allowedNormalBgIds.length > 0)
+            ? planetObj.allowedNormalBgIds
+            : ["nbg_citizen"];
+          const pool = NORMAL_BACKGROUNDS.filter((bg) => allowedIds.includes(bg.id));
+          if (pool.length === 0) return NORMAL_BACKGROUNDS[0];
+          return pool[Math.floor(Math.random() * pool.length)];
+        },
+
+        createNewState() {
+          const nameInput = document.getElementById("input-char-name");
+          const genderSelect = document.getElementById("select-char-gender");
+          const planetSelect = document.getElementById("select-birth-planet");
+
+          let gender = genderSelect ? genderSelect.value : "ランダム";
+          if (gender === "ランダム") {
+            gender = Math.random() < 0.5 ? "男性" : "女性";
+          }
+
+          let name = nameInput ? nameInput.value.trim() : "";
+          if (!name) {
+            const pool = gender === "女性" ? RANDOM_NAMES_FEMALE : RANDOM_NAMES_MALE;
+            name = pool[Math.floor(Math.random() * pool.length)];
+          }
+
+          const planetKeys = Object.keys(PLANETS_DATA);
+          let birthPlanetId = planetSelect ? planetSelect.value : "";
+          if (!birthPlanetId || !PLANETS_DATA[birthPlanetId]) {
+            birthPlanetId = planetKeys[Math.floor(Math.random() * planetKeys.length)];
+          }
+          const planet = PLANETS_DATA[birthPlanetId];
+
+          const normalBg = this.pickPlanetMatchedNormalBackground(planet);
+          const specialPool = SPECIAL_BACKGROUNDS.filter((b) => b.id !== "sbg_none");
+          const specialBg = Math.random() < 0.45
+            ? specialPool[Math.floor(Math.random() * specialPool.length)]
+            : SPECIAL_BACKGROUNDS[0];
+
+          const trailblazerVariant = Math.random() < 0.5 ? "穹" : "星";
+
+          const paths = {};
+          Object.keys(PATHS_DATA).forEach((pid) => {
+            paths[pid] = 0;
+          });
+
+          const stats = {
+            might: 10,
+            intellect: 10,
+            charm: 10,
+            will: 10
+          };
+          let credits = 100;
+
+          if (normalBg.id === "nbg_scholar_family" || normalBg.id === "nbg_station_researcher" || normalBg.id === "nbg_archive_scribe") {
+            stats.intellect += 1;
+          } else if (normalBg.id === "nbg_merchant_town" || normalBg.id === "nbg_dream_concierge") {
+            credits += 40;
+          } else if (normalBg.id === "nbg_artisan_workshop" || normalBg.id === "nbg_frost_warden" || normalBg.id === "nbg_island_harbor" || normalBg.id === "nbg_station_tech") {
+            stats.might += 1;
+          } else {
+            stats.will += 1;
+          }
+
+          if (specialBg && specialBg.pathId) {
+            paths[specialBg.pathId] = Math.max(1, Math.round(5 * 0.6));
+            if (["trailblaze", "erudition", "remembrance"].includes(specialBg.pathId)) stats.intellect += 2;
+            else if (["preservation", "abundance", "nihility"].includes(specialBg.pathId)) stats.will += 2;
+            else if (["hunt", "destruction"].includes(specialBg.pathId)) stats.might += 2;
+            else if (["harmony", "elation", "beauty"].includes(specialBg.pathId)) stats.charm += 2;
+          }
+
+          const maxAge = 72 + Math.floor(Math.random() * 24);
+
+          this.state = {
+            version: "4.5.3",
+            alive: true,
+            name,
+            gender,
+            ageYears: 0,
+            ageMonths: 0,
+            maxAge,
+            birthPlanetId,
+            originPlanetName: planet.name,
+            currentLocation: planet.name,
+            normalBackgroundId: normalBg.id,
+            backgroundId: specialBg.id,
+            trailblazerVariant,
+            faction: null,
+            factionJoined: false,
+            factionPhase: "none",
+            factionRankPoints: 0,
+            stats,
+            credits,
+            paths,
+            finalityUnlocked: false,
+            glancedPaths: [],
+            emanatorPaths: [],
+            metCharacters: {},
+            recentEventIds: [],
+            turnCount: 0,
+            footprints: [],
+            currentEvent: null,
+            endingSummary: null
+          };
+
+          const bgLog = specialBg.id !== "sbg_none"
+            ? `出生背景は「${normalBg.name}」、特殊出生背景は「${specialBg.name}」。`
+            : `出生背景は「${normalBg.name}」。`;
+
+          this.recordFootprint(
+            `${planet.name}にて生を受ける。${bgLog}星海での人生が始まった。`,
+            "誕生"
+          );
+
+          this.pickNextEvent();
+          return this.state;
+        },
+
+        advanceAge(elapsed) {
+          const s = this.state;
+          if (!s) return;
+          const addY = Math.floor(Number(elapsed?.years) || 0);
+          const addM = Math.floor(Number(elapsed?.months) || 0);
+          const totalM = s.ageYears * 12 + s.ageMonths + addY * 12 + addM;
+          s.ageYears = Math.floor(totalM / 12);
+          s.ageMonths = totalM % 12;
+        },
+
+        buildFactionSelectionEvent() {
+          const s = this.state;
+          const isBlue = s.birthPlanetId === "blue";
+          const specialBg = SPECIAL_BACKGROUNDS.find((b) => b.id === s.backgroundId);
+          const hasDestructionSpecialBg = Boolean(specialBg && specialBg.pathId === "destruction");
+
+          const eligibleFactions = Object.values(FACTIONS_DATA).filter((f) => {
+            if (f.id === "unaffiliated") return false;
+            if (f.id === "herta_staff" && !isBlue) return false;
+            if (f.id === "antimatter_legion" && !hasDestructionSpecialBg) return false;
+            if (f.id === "stellaron_hunters" && !s.finalityUnlocked && (Number(s.paths.nihility) || 0) < 10 && (Number(s.paths.destruction) || 0) < 10) {
+              return false;
+            }
+            return true;
+          });
+
+          const shuffled = eligibleFactions.slice().sort(() => Math.random() - 0.5);
+          const selectedCandidates = shuffled.slice(0, 5);
+
+          const choices = selectedCandidates.map((f) => {
+            let baseRate = 58;
+            if (f.id === "herta_staff") {
+              baseRate = Math.min(98, Math.max(40, 35 + (Number(s.stats.intellect) || 10) * 2));
+            } else {
+              const pathVal = Number(s.paths[f.path]) || 0;
+              baseRate = Math.min(98, Math.max(52, 55 + pathVal * 2 + Math.floor((Number(s.stats.charm) || 10) * 0.5)));
+            }
+            const rate = Math.min(99, baseRate);
+            return {
+              id: `join_${f.id}`,
+              text: `【${f.name}】へ志願・加入する（見込確率 ${rate}%）`,
+              timeCost: { years: 0, months: 6 },
+              isFactionJoin: true,
+              targetFactionId: f.id,
+              joinRate: rate,
+              stats: { will: 2 },
+              paths: { [f.path]: 12 }
+            };
+          });
+
+          choices.push({
+            id: "join_unaffiliated",
+            text: "【無所属】を選択する",
+            timeCost: { years: 0, months: 6 },
+            isFactionJoin: true,
+            targetFactionId: "unaffiliated",
+            joinRate: 100,
+            stats: { will: 2 },
+            paths: { nihility: 10, trailblaze: 8 }
+          });
+
+          return {
+            id: "evt_faction_selection_16",
+            title: "16歳の転機：星海への旅立ちと派閥選択",
+            category: "人生の岐路",
+            locationName: s.originPlanetName,
+            text: `${s.name}は16歳を迎え、自らの歩むべき星海の進路を選ぶ時が来た。\nいくつかの派閥から声がかかっている。どの道へ進むだろうか？`,
+            choices
+          };
+        },
+
+        buildRiteOfPassageEvent(factionId) {
+          const s = this.state;
+          const f = FACTIONS_DATA[factionId] || FACTIONS_DATA.unaffiliated;
+          return {
+            id: `evt_rite_${factionId}`,
+            title: `通過儀礼：${f.name}への入団`,
+            category: "通過儀礼",
+            locationName: f.foreignWorlds[0] || s.currentLocation,
+            text: f.rite,
+            choices: [
+              {
+                id: `c_rite_${factionId}_go`,
+                text: "新たな誓いを胸に、星海の任務と旅路へ踏み出す",
+                timeCost: { years: 0, months: 6 },
+                isRiteComplete: true,
+                stats: { will: 3, charm: 2 },
+                paths: { [f.path]: 15 },
+                log: `${f.name}の通過儀礼を終え、正式な一員として活動を開始した。`
+              }
+            ]
+          };
+        },
+
+        buildMissionEvent() {
+          const s = this.state;
+          const fid = s.faction || "unaffiliated";
+          const f = FACTIONS_DATA[fid] || FACTIONS_DATA.unaffiliated;
+          const pool = MISSION_TEMPLATES[fid] || MISSION_TEMPLATES.unaffiliated;
+          const mission = pool[Math.floor(Math.random() * pool.length)];
+          const destWorld = f.foreignWorlds[Math.floor(Math.random() * f.foreignWorlds.length)] || s.originPlanetName;
+          const rateDetail = this.calcMissionSuccessDetail(mission, s);
+
+          const baseRankGain = mission.rank === "特級" ? 18 : mission.rank === "上級" ? 13 : mission.rank === "中級" ? 9 : 6;
+          const baseStatGain = mission.rank === "特級" ? 22 : mission.rank === "上級" ? 16 : mission.rank === "中級" ? 12 : 8;
+          const basePathGain = mission.rank === "特級" ? 28 : mission.rank === "上級" ? 22 : mission.rank === "中級" ? 16 : 12;
+
+          const statObj = {};
+          (mission.statKeys || ["might"]).forEach((k) => {
+            statObj[k] = baseStatGain;
+          });
+
+          return {
+            id: `mission_${fid}_${mission.title}`,
+            title: `【${mission.rank}任務】${mission.title}`,
+            category: `${f.name}・派閥任務`,
+            isMission: true,
+            locationName: destWorld,
+            text: `派遣先星域：${destWorld}\n${mission.desc}\n（基礎成功率 ${rateDetail.base}% ＋ 能力補正 +${rateDetail.statBonus}% ＋ 運命補正 +${rateDetail.pathBonus}% ＋ Rank補正 +${rateDetail.rankBonus}% ／ 上限 ${rateDetail.maxCap}%）`,
+            choices: [
+              {
+                id: "c_mission_exec",
+                text: `任務を受諾して遂行する（報酬資金 +${mission.baseCred}）`,
+                isMissionExec: true,
+                successRate: rateDetail.finalRate,
+                missionRank: mission.rank,
+                missionTitle: mission.title,
+                destWorld,
+                rewardCredits: mission.baseCred,
+                rankPoints: baseRankGain,
+                timeCost: { years: 1, months: 6 },
+                stats: statObj,
+                paths: { [mission.pathKey]: basePathGain }
+              },
+              {
+                id: "c_mission_skip",
+                text: "今回は見送る",
+                isMissionSkip: true,
+                timeCost: { years: 0, months: 0 },
+                stats: {},
+                paths: {},
+                log: `任務「${mission.title}」は今回見送り、次の機会を待つことにした。`
+              }
+            ]
+          };
+        },
+
+        pickNextEvent() {
+          const s = this.state;
+          if (!s || !s.alive) return;
+
+          if (s.ageYears >= s.maxAge) {
+            this.triggerEnding();
+            return;
+          }
+
+          if (s.ageYears >= 16 && !s.factionJoined && s.factionPhase !== "rite") {
+            s.factionPhase = "selecting";
+            s.currentEvent = this.buildFactionSelectionEvent();
+            return;
+          }
+
+          const planet = PLANETS_DATA[s.birthPlanetId] || PLANETS_DATA.blue;
+          const env = planet.env;
+
+          if (s.factionJoined && s.faction && s.faction !== "unaffiliated" && Math.random() < 0.36) {
+            const myRank = this.getFactionRankInfo(s.faction, s.factionRankPoints).level;
+            const eligibleCharEvents = CHARACTER_EVENTS.filter((cev) => {
+              if (s.recentEventIds.includes(cev.id)) return false;
+              const ch = CHARACTERS_DATA.find((c) => c.id === cev.characterId);
+              if (!ch) return false;
+              if (ch.faction !== s.faction) return false;
+              return myRank >= ch.rank - 1;
+            });
+
+            if (eligibleCharEvents.length > 0) {
+              const chosen = JSON.parse(JSON.stringify(eligibleCharEvents[Math.floor(Math.random() * eligibleCharEvents.length)]));
+              const chObj = CHARACTERS_DATA.find((c) => c.id === chosen.characterId);
+              const dispName = this.resolveCharacterDisplayName(chObj, s);
+              chosen.title = chosen.title.replace(/\{TB_NAME\}/g, dispName);
+              chosen.text = chosen.text.replace(/\{TB_NAME\}/g, dispName);
+              chosen.choices.forEach((c) => {
+                c.text = c.text.replace(/\{TB_NAME\}/g, dispName);
+                c.log = (c.log || "").replace(/\{TB_NAME\}/g, dispName);
+              });
+              chosen.locationName = chObj?.planet || s.currentLocation;
+              this.appendPassChoiceIfNeeded(chosen);
+              this.rememberRecentEvent(chosen.id);
+              s.currentEvent = chosen;
+              return;
+            }
+          }
+
+          if (s.factionJoined && s.faction && Math.random() < 0.45) {
+            const missionEv = this.buildMissionEvent();
+            s.currentLocation = missionEv.locationName;
+            s.currentEvent = missionEv;
+            return;
+          }
+
+          let candidates = STANDARD_EVENTS.filter((ev) => {
+            if (s.ageYears < ev.minAge || s.ageYears > ev.maxAge) return false;
+            if (ev.allowedEnvs && !ev.allowedEnvs.includes(env)) return false;
+            if (ev.forbiddenEnvs && ev.forbiddenEnvs.includes(env)) return false;
+            if (ev.allowedFactions && !ev.allowedFactions.includes(s.faction)) return false;
+            if (ev.forbiddenFactions && ev.forbiddenFactions.includes(s.faction)) return false;
+            return true;
+          });
+
+          const nonRecent = candidates.filter((ev) => !s.recentEventIds.includes(ev.id));
+          if (nonRecent.length > 0) candidates = nonRecent;
+
+          if (candidates.length === 0) {
+            candidates = STANDARD_EVENTS.filter((ev) => ev.minAge <= 16 && ev.maxAge >= 16);
+          }
+
+          const picked = JSON.parse(JSON.stringify(candidates[Math.floor(Math.random() * candidates.length)]));
+          if (!s.factionJoined) {
+            s.currentLocation = s.originPlanetName;
+          }
+          picked.locationName = s.currentLocation;
+          this.appendPassChoiceIfNeeded(picked);
+          this.rememberRecentEvent(picked.id);
+          s.currentEvent = picked;
+        },
+
+        appendPassChoiceIfNeeded(ev) {
+          if (!ev || ev.isMission || ev.id === "evt_faction_selection_16" || ev.id.startsWith("evt_rite_")) return;
+          const hasPass = ev.choices.some((c) => c.isPassChoice);
+          if (!hasPass) {
+            ev.choices.push({
+              id: `pass_${ev.id}`,
+              text: "選択を見送る（静観して時間を進める）",
+              isPassChoice: true,
+              timeCost: { years: 0, months: 6 },
+              stats: {},
+              paths: {},
+              log: "今回は大きな行動を起こさず、静かに時の流れを見守った。"
+            });
+          }
+        },
+
+        rememberRecentEvent(id) {
+          if (!this.state || !id) return;
+          this.state.recentEventIds.push(id);
+          if (this.state.recentEventIds.length > 5) {
+            this.state.recentEventIds.shift();
+          }
+        },
+
+        chooseOption(choiceIndex) {
+          const s = this.state;
+          if (!s || !s.alive || !s.currentEvent) return;
+          const ev = s.currentEvent;
+          const choice = ev.choices[choiceIndex];
+          if (!choice) return;
+
+          const cost = Number(choice.creditCost) || 0;
+          if (cost > 0 && s.credits < cost) {
+            showToast("資金が不足しています。");
+            return;
+          }
+
+          if (cost > 0) {
+            s.credits -= cost;
+          }
+
+          if (choice.isFactionJoin) {
+            const elapsed = this.rollElapsedTime(choice);
+            this.advanceAge(elapsed);
+            const targetId = choice.targetFactionId;
+            const targetFaction = FACTIONS_DATA[targetId] || FACTIONS_DATA.unaffiliated;
+
+            if (targetId === "unaffiliated" || Math.random() * 100 < choice.joinRate) {
+              s.faction = targetId;
+              s.factionJoined = true;
+              s.factionPhase = "rite";
+              s.factionRankPoints = 5;
+              if (targetFaction.foreignWorlds && targetFaction.foreignWorlds.length > 0) {
+                s.currentLocation = targetFaction.foreignWorlds[0];
+              }
+              this.recordFootprint(`【${targetFaction.name}】への加入が認められた。`, "派閥加入");
+              this.checkMilestones();
+              s.currentEvent = this.buildRiteOfPassageEvent(targetId);
+              this.saveToStorage(true);
+              return;
+            } else {
+              s.faction = "unaffiliated";
+              s.factionJoined = true;
+              s.factionPhase = "rite";
+              s.factionRankPoints = 0;
+              this.recordFootprint(
+                `${targetFaction.name}には入れなかったため、無所属の自由航行者として星海へ旅立つことになった。`,
+                "進路決定"
+              );
+              s.currentEvent = this.buildRiteOfPassageEvent("unaffiliated");
+              this.saveToStorage(true);
+              return;
+            }
+          }
+
+          if (choice.isRiteComplete) {
+            const elapsed = this.rollElapsedTime(choice);
+            this.advanceAge(elapsed);
+            s.factionPhase = "active";
+            const statGains = this.calcChoiceStatGains(choice);
+            const pathGains = this.calcChoicePathGains(choice, s.birthPlanetId);
+            Object.keys(statGains).forEach((k) => { s.stats[k] = (s.stats[k] || 10) + statGains[k]; });
+            Object.keys(pathGains).forEach((pid) => { s.paths[pid] = Math.min(100, (s.paths[pid] || 0) + pathGains[pid]); });
+            this.recordFootprint(choice.log || ev.text, "通過儀礼");
+            this.checkMilestones();
+            this.pickNextEvent();
+            this.saveToStorage(true);
+            return;
+          }
+
+          if (choice.isMissionSkip) {
+            this.recordFootprint(choice.log, "任務見送り");
+            this.pickNextEvent();
+            this.saveToStorage(true);
+            return;
+          }
+
+          if (choice.isMissionExec) {
+            const elapsed = this.rollElapsedTime(choice);
+            this.advanceAge(elapsed);
+            const isSuccess = Math.random() * 100 < choice.successRate;
+            const mult = isSuccess ? 1.0 : 0.5;
+
+            const statGains = this.calcChoiceStatGains(choice);
+            const pathGains = this.calcChoicePathGains(choice, s.birthPlanetId);
+
+            Object.keys(statGains).forEach((k) => {
+              const g = Math.max(1, Math.floor(statGains[k] * mult));
+              s.stats[k] = (s.stats[k] || 10) + g;
+            });
+            Object.keys(pathGains).forEach((pid) => {
+              const g = Math.max(1, Math.floor(pathGains[pid] * mult));
+              s.paths[pid] = Math.min(100, (s.paths[pid] || 0) + g);
+            });
+
+            const credGain = Math.floor((Number(choice.rewardCredits) || 0) * mult);
+            const rankGain = Math.max(1, Math.floor((Number(choice.rankPoints) || 0) * mult));
+            s.credits += credGain;
+            s.factionRankPoints += rankGain;
+
+            const durText = this.formatExactDuration(elapsed);
+            if (isSuccess) {
+              this.recordFootprint(
+                `${choice.destWorld}での任務「${choice.missionTitle}」に成功（経過：${durText}／資金 +${credGain}）`,
+                "任務成功"
+              );
+              showToast(`任務成功：資金 +${credGain}`);
+            } else {
+              this.recordFootprint(
+                `${choice.destWorld}での任務「${choice.missionTitle}」は難航し失敗に終わった（経過：${durText}／獲得半減・資金 +${credGain}）`,
+                "任務失敗"
+              );
+              showToast(`任務失敗（獲得半減・資金 +${credGain}）`);
+            }
+
+            this.checkMilestones();
+            if (s.ageYears >= s.maxAge) {
+              this.triggerEnding();
+            } else {
+              this.pickNextEvent();
+            }
+            this.saveToStorage(true);
+            return;
+          }
+
+          const elapsed = this.rollElapsedTime(choice);
+          this.advanceAge(elapsed);
+
+          const statGains = this.calcChoiceStatGains(choice);
+          const pathGains = this.calcChoicePathGains(choice, s.birthPlanetId);
+
+          Object.keys(statGains).forEach((k) => {
+            s.stats[k] = (s.stats[k] || 10) + statGains[k];
+          });
+          Object.keys(pathGains).forEach((pid) => {
+            s.paths[pid] = Math.min(100, (s.paths[pid] || 0) + pathGains[pid]);
+          });
+
+          if (ev.characterId && !choice.isPassChoice) {
+            const chObj = CHARACTERS_DATA.find((c) => c.id === ev.characterId);
+            if (chObj) {
+              const curAgeTxt = this.formatAgeText(s.ageYears, s.ageMonths);
+              if (!s.metCharacters[chObj.id]) {
+                s.metCharacters[chObj.id] = {
+                  affinity: 15 + (Number(choice.relationDelta) || 5),
+                  metAgeText: curAgeTxt
+                };
+                const dispName = this.resolveCharacterDisplayName(chObj, s);
+                showToast(`星海人物録に「${dispName}」が登録されました。`);
+              } else {
+                s.metCharacters[chObj.id].affinity = Math.min(
+                  100,
+                  s.metCharacters[chObj.id].affinity + (Number(choice.relationDelta) || 5)
+                );
+              }
+            }
+          }
+
+          const durStr = this.formatExactDuration(elapsed);
+          const logMsg = choice.log ? `${choice.log}（経過：${durStr}）` : `${ev.title}を経験した。（経過：${durStr}）`;
+          this.recordFootprint(logMsg, ev.category || "出来事");
+
+          this.checkMilestones();
+          if (s.ageYears >= s.maxAge) {
+            this.triggerEnding();
+          } else {
+            this.pickNextEvent();
+          }
+          this.saveToStorage(true);
+        },
+
+        recordFootprint(text, category) {
+          if (!this.state) return;
+          this.state.footprints.unshift({
+            ageText: this.formatAgeText(this.state.ageYears, this.state.ageMonths),
+            category: category || "出来事",
+            text
+          });
+        },
+
+        checkMilestones() {
+          const s = this.state;
+          Object.keys(PATHS_DATA).forEach((pid) => {
+            if (!this.isPathUnlocked(pid)) return;
+            const val = Number(s.paths[pid]) || 0;
+            const pName = PATHS_DATA[pid].name;
+
+            if (val >= 50 && !s.glancedPaths.includes(pid)) {
+              s.glancedPaths.push(pid);
+              const label50 = this.getMilestone50Label(pid);
+              this.recordFootprint(
+                `運命【${pName}】の歩みが50に到達し、「${pName}の${label50}」の境地へ至った。`,
+                "運命達成"
+              );
+              showToast(`${pName}の${label50}に到達しました。`);
+            }
+
+            if (val >= 100 && !s.emanatorPaths.includes(pid)) {
+              s.emanatorPaths.push(pid);
+              if (pid !== "finality" && !s.finalityUnlocked) {
+                s.finalityUnlocked = true;
+                s.paths.finality = Math.max(Number(s.paths.finality) || 0, 5);
+                this.recordFootprint(
+                  "運命の極致・使令の領域に触れたことで、秘匿されていた運命【終焉】の道が解放された。",
+                  "運命覚醒"
+                );
+              }
+              const title100 = this.getEmanatorTitle(pid, s);
+              this.recordFootprint(
+                `運命【${pName}】が100の頂に達し、【${title100}】の称号を星海に刻んだ。`,
+                "使令・極致"
+              );
+              showToast(`【${title100}】に到達しました。`);
+            }
+          });
+        },
+
+        triggerEnding() {
+          const s = this.state;
+          s.alive = false;
+          s.currentEvent = null;
+
+          let topPathId = "trailblaze";
+          let topPathVal = -1;
+          Object.keys(PATHS_DATA).forEach((pid) => {
+            if (!this.isPathUnlocked(pid)) return;
+            const v = Number(s.paths[pid]) || 0;
+            if (v > topPathVal) {
+              topPathVal = v;
+              topPathId = pid;
+            }
+          });
+
+          const f = FACTIONS_DATA[s.faction || "unaffiliated"] || FACTIONS_DATA.unaffiliated;
+          const rankInfo = this.getFactionRankInfo(s.faction || "unaffiliated", s.factionRankPoints);
+          const planetName = PLANETS_DATA[s.birthPlanetId]?.name || "星海";
+          const topPathName = PATHS_DATA[topPathId].name;
+
+          let epitaph = `${planetName}に生まれ、${f.name}の「${rankInfo.title}」として星海を渡り歩いた生涯。`;
+          if (topPathVal >= 100) {
+            epitaph += `ついに【${this.getEmanatorTitle(topPathId, s)}】の頂へと到達し、その名は銀河の歴史に永遠に刻まれた。`;
+          } else if (topPathVal >= 50) {
+            epitaph += `【${topPathName}】の${this.getMilestone50Label(topPathId)}を体得し、多くの仲間と星々に確かな足跡を残した。`;
+          } else {
+            epitaph += `自らの意志で星海の旅路を駆け抜け、穏やかな満足とともに長い生涯の幕を閉じた。`;
+          }
+
+          s.endingSummary = {
+            epitaph,
+            topPathName,
+            topPathVal,
+            factionName: f.name,
+            rankTitle: rankInfo.title
+          };
+
+          this.recordFootprint(`${this.formatAgeText(s.ageYears, s.ageMonths)}にて星海での生涯を全うした。`, "生涯の終幕");
+          this.saveToStorage(true);
+        },
+
+        saveToStorage(silent) {
+          if (!this.state) return;
+          try {
+            localStorage.setItem("star_sea_chronicle_v453", JSON.stringify(this.state));
+            if (!silent) showToast("現在の進行状況を保存しました。");
+          } catch (err) {
+            showError("セーブ保存エラー：" + err.message);
+          }
+        },
+
+        loadFromStorage() {
+          try {
+            const raw =
+              localStorage.getItem("star_sea_chronicle_v453") ||
+              localStorage.getItem("star_sea_chronicle_v452") ||
+              localStorage.getItem("star_sea_chronicle_v451") ||
+              localStorage.getItem("star_sea_chronicle_v450") ||
+              localStorage.getItem("star_sea_chronicle_v442");
+            if (!raw) {
+              showToast("保存されたセーブデータが見つかりませんでした。");
+              return false;
+            }
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.name || !parsed.stats) {
+              showToast("セーブデータの形式が正しくありません。");
+              return false;
+            }
+            if (!parsed.birthPlanetId || !PLANETS_DATA[parsed.birthPlanetId]) {
+              parsed.birthPlanetId = "blue";
+            }
+            if (!parsed.originPlanetName) {
+              parsed.originPlanetName = PLANETS_DATA[parsed.birthPlanetId].name;
+            }
+            if (!parsed.normalBackgroundId) {
+              parsed.normalBackgroundId = this.pickPlanetMatchedNormalBackground(PLANETS_DATA[parsed.birthPlanetId]).id;
+            }
+            this.state = parsed;
+            if (!this.state.currentEvent && this.state.alive) {
+              this.pickNextEvent();
+            }
+            showToast(`${this.state.name}の軌跡を読み込みました。`);
+            return true;
+          } catch (err) {
+            showError("セーブ読み込みエラー：" + err.message);
+            return false;
+          }
+        }
+      };
+
+      // =========================================================================
+      // 3. UI描画・イベントハンドラ
+      // =========================================================================
+
+      function showError(msg) {
+        const banner = document.getElementById("error-banner");
+        const text = document.getElementById("error-banner-text");
+        if (banner && text) {
+          text.textContent = msg;
+          banner.classList.remove("hidden");
+        }
+      }
+
+      function dismissError() {
+        const banner = document.getElementById("error-banner");
+        if (banner) banner.classList.add("hidden");
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const el = document.createElement("div");
+        el.className = "toast-item";
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 2800);
+      }
+
+      function openModal(title, htmlContent) {
+        const backdrop = document.getElementById("modal-backdrop");
+        const mTitle = document.getElementById("modal-title");
+        const mBody = document.getElementById("modal-body");
+        if (mTitle) mTitle.textContent = title;
+        if (mBody) mBody.innerHTML = htmlContent;
+        if (backdrop) backdrop.classList.remove("hidden");
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById("modal-backdrop");
+        if (backdrop) backdrop.classList.add("hidden");
+      }
+
+      function initTitlePlanetControls() {
+        const selectEl = document.getElementById("select-birth-planet");
+        const chipsEl = document.getElementById("planet-quick-chips");
+        if (!selectEl || !chipsEl) return;
+
+        selectEl.innerHTML = "";
+        chipsEl.innerHTML = "";
+
+        const optRandom = document.createElement("option");
+        optRandom.value = "";
+        optRandom.textContent = "ランダム（全20世界から抽選）";
+        selectEl.appendChild(optRandom);
+
+        const randomChip = document.createElement("button");
+        randomChip.type = "button";
+        randomChip.className = "planet-chip active";
+        randomChip.dataset.planetId = "";
+        randomChip.textContent = "ランダム";
+        chipsEl.appendChild(randomChip);
+
+        Object.values(PLANETS_DATA).forEach((planet) => {
+          const opt = document.createElement("option");
+          opt.value = planet.id;
+          opt.textContent = planet.name;
+          selectEl.appendChild(opt);
+
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "planet-chip";
+          chip.dataset.planetId = planet.id;
+          chip.textContent = planet.name;
+          chipsEl.appendChild(chip);
+        });
+
+        const syncPlanetSelection = (planetId) => {
+          selectEl.value = planetId || "";
+          const chips = chipsEl.querySelectorAll(".planet-chip");
+          chips.forEach((c) => {
+            if ((c.dataset.planetId || "") === (planetId || "")) {
+              c.classList.add("active");
+            } else {
+              c.classList.remove("active");
+            }
+          });
+          updatePlanetPreview(planetId);
+        };
+
+        selectEl.addEventListener("change", () => {
+          syncPlanetSelection(selectEl.value);
+        });
+
+        chipsEl.addEventListener("click", (e) => {
+          const chip = e.target.closest(".planet-chip");
+          if (!chip) return;
+          syncPlanetSelection(chip.dataset.planetId || "");
+        });
+
+        updatePlanetPreview("");
+      }
+
+      function updatePlanetPreview(planetId) {
+        const preview = document.getElementById("planet-preview-box");
+        if (!preview) return;
+        if (!planetId || !PLANETS_DATA[planetId]) {
+          preview.innerHTML = `
+            <div style="font-weight: 700; color: #7dd3fc; margin-bottom: 4px;">出身世界：ランダム選出（全20惑星・拠点）</div>
+            <div style="color: #cbd5e1; font-size: 0.85rem;">
+              開始時に全20世界の中からランダムで出身地が決定されます。各世界固有の環境イベントや、ブルー出身限定の「ヘルタ職員」ルートなどが体験できます。
+            </div>
+          `;
+          return;
+        }
+        const p = PLANETS_DATA[planetId];
+        preview.innerHTML = `
+          <div style="font-weight: 700; color: #7dd3fc; margin-bottom: 4px;">選択中の出身世界：${p.name}</div>
+          <div style="color: #cbd5e1; font-size: 0.85rem;">${p.desc}</div>
+        `;
+      }
+
+      function renderAll() {
+        const titleScreen = document.getElementById("screen-title");
+        const gameScreen = document.getElementById("screen-game");
+        const s = GameEngine.state;
+
+        if (!s) {
+          if (titleScreen) titleScreen.classList.remove("hidden");
+          if (gameScreen) gameScreen.classList.add("hidden");
+          return;
+        }
+
+        if (titleScreen) titleScreen.classList.add("hidden");
+        if (gameScreen) gameScreen.classList.remove("hidden");
+
+        const planet = PLANETS_DATA[s.birthPlanetId] || PLANETS_DATA.blue;
+        const originName = s.originPlanetName || planet.name;
+        const currentLoc = s.currentLocation || originName;
+        const normalBg = NORMAL_BACKGROUNDS.find((b) => b.id === s.normalBackgroundId) || NORMAL_BACKGROUNDS[0];
+        const specialBg = SPECIAL_BACKGROUNDS.find((b) => b.id === s.backgroundId) || SPECIAL_BACKGROUNDS[0];
+        const f = s.faction ? FACTIONS_DATA[s.faction] : null;
+        const rankInfo = f ? GameEngine.getFactionRankInfo(s.faction, s.factionRankPoints) : null;
+
+        document.getElementById("hud-name").textContent = s.name;
+        document.getElementById("hud-gender").textContent = s.gender;
+        document.getElementById("hud-age").textContent = GameEngine.formatAgeText(s.ageYears, s.ageMonths);
+        document.getElementById("hud-planet").textContent = `出身惑星：${originName}`;
+        const hudLocEl = document.getElementById("hud-location");
+        if (hudLocEl) hudLocEl.textContent = `現在地：${currentLoc}`;
+        document.getElementById("hud-faction").textContent = f
+          ? `${f.name}（Rank ${rankInfo.level}：${rankInfo.title}）`
+          : "無所属（16歳で派閥選択）";
+        document.getElementById("hud-normal-bg").textContent = `出生背景：${normalBg.name}`;
+        document.getElementById("btn-special-bg").textContent = `特殊出生背景：${specialBg.name} [詳細]`;
+        document.getElementById("hud-stage-label").textContent = GameEngine.getLifeStageLabel(s.ageYears);
+
+        const sideOriginEl = document.getElementById("side-origin-planet");
+        if (sideOriginEl) sideOriginEl.textContent = `出身惑星：${originName}`;
+        const sideLocEl = document.getElementById("side-current-location");
+        if (sideLocEl) sideLocEl.textContent = `現在滞在：${currentLoc}`;
+
+        document.getElementById("stat-might").textContent = s.stats.might;
+        document.getElementById("stat-intellect").textContent = s.stats.intellect;
+        document.getElementById("stat-charm").textContent = s.stats.charm;
+        document.getElementById("stat-will").textContent = s.stats.will;
+        document.getElementById("stat-credits").textContent = s.credits;
+
+        const pathsContainer = document.getElementById("paths-container");
+        pathsContainer.innerHTML = "";
+        Object.values(PATHS_DATA).forEach((pathObj) => {
+          if (!GameEngine.isPathUnlocked(pathObj.id)) return;
+          const val = Number(s.paths[pathObj.id]) || 0;
+          let badgeHtml = "";
+          if (val >= 100) {
+            badgeHtml = `<span class="path-badge tier-100">${GameEngine.getEmanatorTitle(pathObj.id, s)}</span>`;
+          } else if (val >= 50) {
+            badgeHtml = `<span class="path-badge">${pathObj.name}の${GameEngine.getMilestone50Label(pathObj.id)}</span>`;
+          }
+
+          const row = document.createElement("div");
+          row.className = "path-row";
+          row.innerHTML = `
+            <div class="path-row-top">
+              <span style="font-weight: 700; color: ${pathObj.color};">${pathObj.name}</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                ${badgeHtml}
+                <span style="font-weight: 800; font-size: 0.82rem;">${val} / 100</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${Math.min(100, val)}%; background: ${pathObj.color};"></div>
+            </div>
+          `;
+          pathsContainer.appendChild(row);
+        });
+
+        renderMainEventOrEnding();
+        renderFootprints();
+        renderFactionTab();
+        renderCharactersTab();
+      }
+
+      function renderMainEventOrEnding() {
+        const s = GameEngine.state;
+        const endingContainer = document.getElementById("ending-container");
+        const eventContainer = document.getElementById("event-container");
+
+        if (!s.alive && s.endingSummary) {
+          endingContainer.classList.remove("hidden");
+          eventContainer.classList.add("hidden");
+          endingContainer.innerHTML = `
+            <div class="ending-banner">
+              <div class="title-badge" style="margin-bottom: 10px;">星海生涯の完結</div>
+              <h2 style="font-size: 1.45rem; font-weight: 800; color: #fde68a; margin-bottom: 10px;">
+                ${s.name} の軌跡（享年 ${GameEngine.formatAgeText(s.ageYears, s.ageMonths)}）
+              </h2>
+              <p style="color: #e2e8f0; margin-bottom: 18px; line-height: 1.75;">
+                ${s.endingSummary.epitaph}
+              </p>
+              <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+                <button type="button" id="btn-open-ending-detail" class="btn btn-secondary">
+                  全ての記録を集めた詳細を確認する
+                </button>
+                <button type="button" id="btn-restart-from-ending" class="btn btn-primary" style="width: auto; margin-bottom: 0;">
+                  新たな星海の人生を始める
+                </button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        endingContainer.classList.add("hidden");
+        eventContainer.classList.remove("hidden");
+        const ev = s.currentEvent;
+        if (!ev) return;
+
+        let tagClass = "tag";
+        if (ev.isMission) tagClass += " tag-mission";
+        else if (ev.characterId) tagClass += " tag-char";
+
+        const choicesHtml = ev.choices
+          .map((choice, idx) => {
+            const creditCost = Number(choice.creditCost) || 0;
+            const disabled = creditCost > 0 && s.credits < creditCost;
+            const statGains = GameEngine.calcChoiceStatGains(choice);
+            const pathGains = GameEngine.calcChoicePathGains(choice, s.birthPlanetId);
+
+            const statLabels = { might: "武勇", intellect: "知性", charm: "魅力", will: "意志" };
+            const gainParts = [];
+            Object.keys(statGains).forEach((k) => {
+              gainParts.push(`${statLabels[k] || k}+${statGains[k]}`);
+            });
+            Object.keys(pathGains).forEach((pid) => {
+              if (GameEngine.isPathUnlocked(pid)) {
+                gainParts.push(`${PATHS_DATA[pid].name}+${pathGains[pid]}`);
+              }
+            });
+
+            const timeHint = GameEngine.formatBaseTimeHint(choice);
+            const costPill = creditCost > 0
+              ? `<span class="choice-cost-pill">資金 -${creditCost}</span>`
+              : "";
+            const ratePill = choice.isMissionExec
+              ? `<span class="choice-rate-pill">成功率 ${choice.successRate}%</span>`
+              : "";
+            const gainPill = gainParts.length > 0
+              ? `<span class="choice-gain-pill">獲得：${gainParts.join(" / ")}</span>`
+              : "";
+
+            return `
+              <button type="button" class="choice-btn" data-choice-index="${idx}" ${disabled ? "disabled" : ""}>
+                <div class="choice-main-text">${choice.text}</div>
+                <div class="choice-sub-info">
+                  <span>経過：${timeHint}</span>
+                  ${ratePill}
+                  ${costPill}
+                  ${gainPill}
+                </div>
+              </button>
+            `;
+          })
+          .join("");
+
+        eventContainer.innerHTML = `
+          <article class="event-card">
+            <div class="event-meta">
+              <span class="${tagClass}">${ev.category || "出来事"}</span>
+              <span class="tag" style="background: rgba(148,163,184,0.14); color: #cbd5e1; border-color: rgba(148,163,184,0.3);">
+                現在地：${ev.locationName || s.currentLocation}
+              </span>
+            </div>
+            <h2 class="event-title">${ev.title}</h2>
+            <div class="event-body">${ev.text}</div>
+            <div class="choices-list">${choicesHtml}</div>
+          </article>
+        `;
+      }
+
+      function renderFootprints() {
+        const s = GameEngine.state;
+        const recentList = document.getElementById("recent-footprints-list");
+        const allList = document.getElementById("all-footprints-list");
+        const countEl = document.getElementById("footprints-count");
+
+        if (countEl) countEl.textContent = `${s.footprints.length}件`;
+
+        const renderItem = (fp) => `
+          <div class="footprint-item">
+            <span class="footprint-age">[${fp.ageText}]</span>
+            <span style="color: #94a3b8; font-size: 0.78rem; margin-right: 6px;">(${fp.category})</span>
+            <span>${fp.text}</span>
+          </div>
+        `;
+
+        if (recentList) {
+          recentList.innerHTML = s.footprints.slice(0, 2).map(renderItem).join("") || "<div style='color:#64748b;font-size:0.84rem;'>まだ足跡はありません。</div>";
+        }
+        if (allList) {
+          allList.innerHTML = s.footprints.map(renderItem).join("");
+        }
+      }
+
+      function renderFactionTab() {
+        const s = GameEngine.state;
+        const container = document.getElementById("faction-detail-container");
+        if (!container) return;
+
+        if (!s.factionJoined || !s.faction) {
+          container.innerHTML = `
+            <div class="entity-card">
+              <div class="entity-name" style="margin-bottom: 6px;">現在はどの派閥にも所属していません</div>
+              <p style="color: #94a3b8; font-size: 0.88rem;">
+                16歳に到達すると、それまでに育んだ運命傾向と出身星に応じて全13派閥＋無所属の中から進路を選択できます。
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const f = FACTIONS_DATA[s.faction] || FACTIONS_DATA.unaffiliated;
+        const rankInfo = GameEngine.getFactionRankInfo(s.faction, s.factionRankPoints);
+        const members = CHARACTERS_DATA.filter((c) => c.faction === s.faction);
+
+        const membersHtml = members.length > 0
+          ? members
+              .map((m) => {
+                const canMeet = rankInfo.level >= m.rank - 1;
+                const metInfo = s.metCharacters[m.id];
+                const dispName = metInfo
+                  ? GameEngine.resolveCharacterDisplayName(m, s)
+                  : m.isTrailblazer
+                  ? "開拓者（未遭遇・正体不明）"
+                  : m.name;
+                return `
+                  <div class="entity-card">
+                    <div class="entity-card-head">
+                      <span class="entity-name">${dispName}</span>
+                      <span class="rank-badge">Rank ${m.rank}</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: ${canMeet ? "#6ee7b7" : "#fb7185"}; margin-bottom: 4px;">
+                      ${canMeet ? "交流可能" : `Rank ${m.rank - 1} 以上で交流可能`}
+                    </div>
+                    <div style="font-size: 0.82rem; color: #94a3b8;">
+                      ${metInfo ? GameEngine.resolveCharacterDisplayRole(m, s) : "まだ直接の面識はありません。"}
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div style="color: #94a3b8; font-size: 0.86rem;">この派閥に固有所属の登録人物はいません。</div>`;
+
+        container.innerHTML = `
+          <div class="entity-card" style="margin-bottom: 14px;">
+            <div class="entity-card-head">
+              <span class="entity-name" style="font-size: 1.1rem; color: #7dd3fc;">${f.name}</span>
+              <span class="rank-badge">現在 Rank ${rankInfo.level}：${rankInfo.title}</span>
+            </div>
+            <p style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 8px;">${f.desc}</p>
+            <div style="font-size: 0.82rem; color: #94a3b8;">
+              対応運命：${PATHS_DATA[f.path]?.name || "なし"} ／ 派閥貢献度：${rankInfo.points} pt
+            </div>
+          </div>
+          <div class="panel-title"><span>同派閥メンバーの交流条件（自身Rankが相手より2以上低いと不発生）</span></div>
+          <div class="cards-grid">${membersHtml}</div>
+        `;
+      }
+
+      function renderCharactersTab() {
+        const s = GameEngine.state;
+        const container = document.getElementById("characters-list-container");
+        const countEl = document.getElementById("met-chars-count");
+        if (!container) return;
+
+        const metIds = Object.keys(s.metCharacters || {});
+        if (countEl) countEl.textContent = `${metIds.length}名`;
+
+        if (metIds.length === 0) {
+          container.innerHTML = `
+            <div class="entity-card">
+              <div style="color: #94a3b8; font-size: 0.88rem;">
+                まだ星海で直接出会った人物はいません。16歳で派閥へ加入し、仲間たちと交流することで人物録に記録されていきます。
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const cardsHtml = metIds
+          .map((cid) => {
+            const ch = CHARACTERS_DATA.find((c) => c.id === cid);
+            if (!ch) return "";
+            const met = s.metCharacters[cid];
+            const dispName = GameEngine.resolveCharacterDisplayName(ch, s);
+            const dispRole = GameEngine.resolveCharacterDisplayRole(ch, s);
+            const fName = FACTIONS_DATA[ch.faction]?.name || "不明";
+            return `
+              <div class="entity-card">
+                <div class="entity-card-head">
+                  <span class="entity-name">${dispName}</span>
+                  <span class="rank-badge">Rank ${ch.rank}</span>
+                </div>
+                <div style="font-size: 0.78rem; color: #7dd3fc; margin-bottom: 4px;">
+                  所属：${fName} ／ 主な宙域：${ch.planet}
+                </div>
+                <p style="font-size: 0.82rem; color: #cbd5e1; margin-bottom: 6px;">${dispRole}</p>
+                <div style="font-size: 0.78rem; color: #6ee7b7;">
+                  初対面：${met.metAgeText} ／ 信頼度：${met.affinity} / 100
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        container.innerHTML = `<div class="cards-grid">${cardsHtml}</div>`;
+      }
+
+      function openEndingDetailModal() {
+        const s = GameEngine.state;
+        if (!s) return;
+        const planet = PLANETS_DATA[s.birthPlanetId] || PLANETS_DATA.blue;
+        const normalBg = NORMAL_BACKGROUNDS.find((b) => b.id === s.normalBackgroundId) || NORMAL_BACKGROUNDS[0];
+        const specialBg = SPECIAL_BACKGROUNDS.find((b) => b.id === s.backgroundId) || SPECIAL_BACKGROUNDS[0];
+        const f = FACTIONS_DATA[s.faction || "unaffiliated"] || FACTIONS_DATA.unaffiliated;
+        const rankInfo = GameEngine.getFactionRankInfo(s.faction || "unaffiliated", s.factionRankPoints);
+
+        const pathsSummary = Object.values(PATHS_DATA)
+          .filter((p) => GameEngine.isPathUnlocked(p.id))
+          .map((p) => {
+            const v = Number(s.paths[p.id]) || 0;
+            let status = "";
+            if (v >= 100) status = `【${GameEngine.getEmanatorTitle(p.id, s)}】`;
+            else if (v >= 50) status = `【${p.name}の${GameEngine.getMilestone50Label(p.id)}】`;
+            return `<li><strong>${p.name}</strong>：${v} / 100 ${status}</li>`;
+          })
+          .join("");
+
+        const metList = Object.keys(s.metCharacters)
+          .map((cid) => {
+            const ch = CHARACTERS_DATA.find((c) => c.id === cid);
+            if (!ch) return "";
+            const dispName = GameEngine.resolveCharacterDisplayName(ch, s);
+            return `<li>${dispName}（${FACTIONS_DATA[ch.faction]?.name || ""} / Rank ${ch.rank} / 信頼度 ${s.metCharacters[cid].affinity}）</li>`;
+          })
+          .join("") || "<li>遭遇した固有人物なし</li>";
+
+        const footprintsHtml = s.footprints
+          .slice()
+          .reverse()
+          .map((fp) => `<li><strong>[${fp.ageText}]</strong> (${fp.category}) ${fp.text}</li>`)
+          .join("");
+
+        openModal(
+          `${s.name} の生涯全記録アーカイブ`,
+          `
+            <div style="margin-bottom: 14px;">
+              <h4 style="color: #fde68a; margin-bottom: 6px;">[基本プロフィール]</h4>
+              <p>名前：${s.name} ／ 性別：${s.gender} ／ 享年：${GameEngine.formatAgeText(s.ageYears, s.ageMonths)}</p>
+              <p>出身惑星：${s.originPlanetName || planet.name} ／ 出生背景：${normalBg.name} ／ 特殊出生背景：${specialBg.name}</p>
+              <p>最終所属派閥：${f.name}（Rank ${rankInfo.level}：${rankInfo.title}）</p>
+              <p>最終能力：武勇 ${s.stats.might} / 知性 ${s.stats.intellect} / 魅力 ${s.stats.charm} / 意志 ${s.stats.will} / 資金 ${s.credits}</p>
+            </div>
+            <div style="margin-bottom: 14px;">
+              <h4 style="color: #7dd3fc; margin-bottom: 6px;">[到達した運命傾向]</h4>
+              <ul style="padding-left: 18px;">${pathsSummary}</ul>
+            </div>
+            <div style="margin-bottom: 14px;">
+              <h4 style="color: #c084fc; margin-bottom: 6px;">[出会った星海の仲間たち]</h4>
+              <ul style="padding-left: 18px;">${metList}</ul>
+            </div>
+            <div>
+              <h4 style="color: #6ee7b7; margin-bottom: 6px;">[生涯の年表（全${s.footprints.length}件）]</h4>
+              <ul style="padding-left: 18px; font-size: 0.85rem;">${footprintsHtml}</ul>
+            </div>
+          `
+        );
+      }
+
+      // =========================================================================
+      // 4. 初期化・イベントリスナー登録（即時起動保証）
+      // =========================================================================
+      window.startNewLifeSafe = function (e) {
+        if (e && typeof e.preventDefault === "function") e.preventDefault();
+        try {
+          dismissError();
+          GameEngine.activeTab = "event";
+          GameEngine.createNewState();
+          GameEngine.saveToStorage(true);
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+          showError("人生開始エラー：" + (err && err.stack ? err.message : String(err)));
+        }
+      };
+
+      window.randomizeSetupSafe = function (e) {
+        if (e && typeof e.preventDefault === "function") e.preventDefault();
+        try {
+          const genderSelect = document.getElementById("select-char-gender");
+          const nameInput = document.getElementById("input-char-name");
+          const planetSelect = document.getElementById("select-birth-planet");
+          const chipsEl = document.getElementById("planet-quick-chips");
+
+          const g = Math.random() < 0.5 ? "男性" : "女性";
+          if (genderSelect) genderSelect.value = g;
+
+          const pool = g === "女性" ? RANDOM_NAMES_FEMALE : RANDOM_NAMES_MALE;
+          if (nameInput) nameInput.value = pool[Math.floor(Math.random() * pool.length)];
+
+          const pKeys = Object.keys(PLANETS_DATA);
+          const randomPid = pKeys[Math.floor(Math.random() * pKeys.length)];
+          if (planetSelect) planetSelect.value = randomPid;
+          if (chipsEl) {
+            chipsEl.querySelectorAll(".planet-chip").forEach((c) => {
+              c.classList.toggle("active", c.dataset.planetId === randomPid);
+            });
+          }
+          updatePlanetPreview(randomPid);
+          showToast(`ランダム設定：${nameInput.value}（${g}／${PLANETS_DATA[randomPid].name}）`);
+        } catch (err) {
+          showError("ランダム設定エラー：" + err.message);
+        }
+      };
+
+      window.loadSaveSafe = function (e) {
+        if (e && typeof e.preventDefault === "function") e.preventDefault();
+        try {
+          if (GameEngine.loadFromStorage()) {
+            renderAll();
+          }
+        } catch (err) {
+          showError("ロードエラー：" + err.message);
+        }
+      };
+
+      function bindAllEvents() {
+        const btnStart = document.getElementById("btn-start-new-life");
+        const btnRandomize = document.getElementById("btn-randomize-all");
+        const btnLoadSave = document.getElementById("btn-load-save");
+        const btnSaveGame = document.getElementById("btn-save-game");
+        const btnReturnTitle = document.getElementById("btn-return-title");
+        const btnSpecialBg = document.getElementById("btn-special-bg");
+        const btnCloseModal = document.getElementById("btn-close-modal");
+        const btnCloseModalFooter = document.getElementById("btn-close-modal-footer");
+        const btnDismissError = document.getElementById("btn-dismiss-error");
+        const modalBackdrop = document.getElementById("modal-backdrop");
+
+        if (btnStart) {
+          btnStart.addEventListener("click", window.startNewLifeSafe);
+        }
+
+        if (btnRandomize) {
+          btnRandomize.addEventListener("click", window.randomizeSetupSafe);
+        }
+
+        if (btnLoadSave) {
+          btnLoadSave.addEventListener("click", window.loadSaveSafe);
+        }
+
+        if (btnSaveGame) {
+          btnSaveGame.addEventListener("click", () => {
+            GameEngine.saveToStorage(false);
+          });
+        }
+
+        if (btnReturnTitle) {
+          btnReturnTitle.addEventListener("click", () => {
+            GameEngine.state = null;
+            renderAll();
+          });
+        }
+
+        if (btnSpecialBg) {
+          btnSpecialBg.addEventListener("click", () => {
+            const s = GameEngine.state;
+            if (!s) return;
+            const normalBg = NORMAL_BACKGROUNDS.find((b) => b.id === s.normalBackgroundId) || NORMAL_BACKGROUNDS[0];
+            const specialBg = SPECIAL_BACKGROUNDS.find((b) => b.id === s.backgroundId) || SPECIAL_BACKGROUNDS[0];
+            openModal(
+              `出生背景・特殊出生背景の詳細`,
+              `
+                <div style="margin-bottom: 12px;">
+                  <div style="font-weight: 700; color: #cbd5e1; margin-bottom: 4px;">出生背景：${normalBg.name}</div>
+                  <p style="color: #94a3b8; font-size: 0.88rem;">${normalBg.desc}</p>
+                </div>
+                <div style="background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); padding: 12px; border-radius: 10px;">
+                  <div style="font-weight: 700; color: #7dd3fc; margin-bottom: 4px;">特殊出生背景：${specialBg.name}</div>
+                  <p style="color: #e2e8f0; margin-bottom: 6px; font-size: 0.9rem;">${specialBg.desc}</p>
+                  <div style="color: #6ee7b7; font-size: 0.84rem;">${specialBg.effectText}</div>
+                </div>
+              `
+            );
+          });
+        }
+
+        if (btnCloseModal) btnCloseModal.addEventListener("click", closeModal);
+        if (btnCloseModalFooter) btnCloseModalFooter.addEventListener("click", closeModal);
+        if (btnDismissError) btnDismissError.addEventListener("click", dismissError);
+        if (modalBackdrop) {
+          modalBackdrop.addEventListener("click", (e) => {
+            if (e.target === modalBackdrop) closeModal();
+          });
+        }
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.tab;
+            if (!tab) return;
+            GameEngine.activeTab = tab;
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+            ["event", "footprints", "faction", "characters"].forEach((t) => {
+              const panel = document.getElementById(`tab-panel-${t}`);
+              if (panel) panel.classList.toggle("hidden", t !== tab);
+            });
+          });
+        });
+
+        document.addEventListener("click", (e) => {
+          if (e.target.closest("#btn-start-new-life")) {
+            return;
+          }
+
+          const choiceBtn = e.target.closest("[data-choice-index]");
+          if (choiceBtn) {
+            const idx = Number(choiceBtn.dataset.choiceIndex);
+            GameEngine.chooseOption(idx);
+            renderAll();
+            return;
+          }
+
+          if (e.target.closest("#btn-open-ending-detail")) {
+            openEndingDetailModal();
+            return;
+          }
+
+          if (e.target.closest("#btn-restart-from-ending")) {
+            GameEngine.state = null;
+            renderAll();
+          }
+        });
+      }
+
+      function bootstrap() {
+        try {
+          initTitlePlanetControls();
+          bindAllEvents();
+          renderAll();
+        } catch (err) {
+          showError("初期化エラー：" + err.message);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>
